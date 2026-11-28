@@ -30,7 +30,7 @@ export interface PostMeta {
 	tags?: string[];
 	draft?: boolean;
 	image?: string;
-	/** Set `aiGenerated: true` on posts written with AI. Shows an "AI-generated guide" badge and note. */
+	/** Internal marker for posts drafted with AI (the generator sets it). Nothing is shown to readers; the policy pages explain how AI is used. */
 	aiGenerated?: boolean;
 	/** YouTube video id to show at the end of the guide, e.g. video: "qHHuN3Y3FzA". Without it, a closely matching video is picked automatically. */
 	video?: string;

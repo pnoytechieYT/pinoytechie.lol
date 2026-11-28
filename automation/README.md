@@ -49,7 +49,7 @@ Several queued topics are already paired with videos from your channel.
 ## Safety nets
 - Any peso amount, percentage, speed (Mbps/GB) or USSD code that is not in `facts.json` or your existing posts => the post is saved with `draft: true` and the PR lists what to check.
 - External links and unknown internal links are removed. Invented "Sources" sections are removed.
-- Every post gets `aiGenerated: true` (the site shows "By Pinoy Techie via AI" under the title).
+- Every post gets `aiGenerated: true` (an internal marker only; nothing is shown on the page. The policy pages say how AI is used).
 - **Sources are required.** The AI can only pick source ids from `automation/sources.json` (official sites). The script writes the "Sources" section and checks the pages open. No valid source => `draft: true`. Add or correct entries in that file; prefer the exact page you checked.
 - **One guide per category per day.** Drafts and scheduled posts count. If the day is taken the run writes nothing. A manual run with no date picks the category's next free weekly slot; type a date (YYYY-MM-DD) to choose one.
 - A very late run (after midnight in Manila) still writes for the correct day.

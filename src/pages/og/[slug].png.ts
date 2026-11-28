@@ -50,12 +50,12 @@ export const getStaticPaths: GetStaticPaths = () =>
 		const category = getCategory(post.category)!;
 		return {
 			params: { slug: post.slug },
-			props: { title: post.meta.title, category: category.shortName ?? category.name, group: category.group, logo: category.logo, ai: Boolean(post.meta.aiGenerated) },
+			props: { title: post.meta.title, category: category.shortName ?? category.name, group: category.group, logo: category.logo },
 		};
 	});
 
 export const GET: APIRoute = async ({ props }) => {
-	const { title, category, logo, ai } = props as { title: string; category: string; logo?: string; ai: boolean };
+	const { title, category, logo } = props as { title: string; category: string; logo?: string };
 	const text = clip(title, 105);
 	const size = text.length > 80 ? 54 : text.length > 55 ? 64 : 76;
 
@@ -82,9 +82,7 @@ export const GET: APIRoute = async ({ props }) => {
 
 	const bottom = h("div", { display: "flex", justifyContent: "space-between", alignItems: "center", width: INNER_W, fontSize: 28, fontWeight: 700, color: INK }, [
 		h("div", { display: "flex" }, new URL(siteData.url).hostname),
-		ai
-			? h("div", { display: "flex", border: `3px solid ${INK}`, padding: "6px 16px", background: SUN, fontSize: 24, textTransform: "uppercase" }, "AI-generated guide")
-			: h("div", { display: "flex", border: `3px solid ${INK}`, padding: "6px 16px", background: SUN, fontSize: 24, textTransform: "uppercase" }, "Plain-language guide"),
+		h("div", { display: "flex", border: `3px solid ${INK}`, padding: "6px 16px", background: SUN, fontSize: 24, textTransform: "uppercase" }, "Plain-language guide"),
 	]);
 
 	const card = h(

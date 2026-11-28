@@ -1,0 +1,450 @@
+diff --git a/astro.config.mjs b/astro.config.mjs
+index 9c87988..1d8404a 100644
+--- a/astro.config.mjs
++++ b/astro.config.mjs
+@@ -87,6 +87,43 @@ function readLiveCategories() {
+ 
+ const liveCategories = readLiveCategories();
+ 
++/**
++ * <lastmod> for the pages that list guides (home, /blog/, each category): the newest live guide they show.
++ * It is a real date (the latest post's updated/published date), never the build time.
++ */
++function readHubLastmods() {
++	const root = path.resolve("src/posts");
++	const map = new Map();
++	if (!fs.existsSync(root)) return map;
++	const bump = (key, date) => {
++		if (!map.has(key) || date > map.get(key)) map.set(key, date);
++	};
++	for (const folder of fs.readdirSync(root, { withFileTypes: true })) {
++		if (!folder.isDirectory()) continue;
++		for (const file of fs.readdirSync(path.join(root, folder.name))) {
++			if (!file.endsWith(".md")) continue;
++			const front = fs.readFileSync(path.join(root, folder.name, file), "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
++			if (/^draft:\s*true\s*$/m.test(front)) continue;
++			const read = (key) => {
++				let raw = (front.match(new RegExp(`^${key}:\\s*(.+)$`, "m"))?.[1] ?? "").trim().replace(/^["']|["']$/g, "").replace(" ", "T");
++				if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) raw += "T00:00:00";
++				if (raw && !/(Z|[+-]\d{2}:?\d{2})$/i.test(raw)) raw += PH_OFFSET;
++				const d = new Date(raw);
++				return Number.isNaN(d.getTime()) ? null : d;
++			};
++			const published = read("pubDate");
++			if (!published || published > new Date()) continue; // scheduled posts are not live yet
++			const date = read("updatedDate") ?? published;
++			bump(`/blog/category/${folder.name}/`, date);
++			bump("/blog/", date);
++			bump("/", date);
++		}
++	}
++	return map;
++}
++
++const hubLastmods = readHubLastmods();
++
+ // https://astro.build/config
+ export default defineConfig({
+ 	site: SITE,
+@@ -115,7 +152,7 @@ export default defineConfig({
+ 			},
+ 			serialize(item) {
+ 				const slug = item.url.match(/\/blog\/([^/]+)\/?$/)?.[1];
+-				const lastmod = slug && slug !== "tag" ? postLastmods.get(slug) : undefined;
++				const lastmod = slug && slug !== "tag" ? postLastmods.get(slug) : hubLastmods.get(new URL(item.url).pathname);
+ 				if (lastmod) item.lastmod = lastmod.toISOString();
+ 				return item;
+ 			},
+diff --git a/public/site.webmanifest b/public/site.webmanifest
+index da89323..2c7476e 100644
+--- a/public/site.webmanifest
++++ b/public/site.webmanifest
+@@ -1,13 +1,29 @@
+ {
++  "id": "/",
+   "name": "Pinoy Techie",
+   "short_name": "Pinoy Techie",
+-  "description": "Philippine facts and stories in videos and Shorts, plus plain-language MariBank guides.",
++  "description": "Philippine facts and stories in videos and Shorts, plus plain-language MariBank, GCash, Maya and internet provider guides.",
++  "lang": "en-PH",
+   "start_url": "/",
++  "scope": "/",
+   "display": "browser",
+   "background_color": "#fff8dc",
+   "theme_color": "#ffea00",
++  "categories": [
++    "finance",
++    "education",
++    "news"
++  ],
+   "icons": [
+-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
++    {
++      "src": "/icon-192.png",
++      "sizes": "192x192",
++      "type": "image/png"
++    },
++    {
++      "src": "/icon-512.png",
++      "sizes": "512x512",
++      "type": "image/png"
++    }
+   ]
+ }
+diff --git a/src/components/Header.astro b/src/components/Header.astro
+index cef1f15..a3a8623 100644
+--- a/src/components/Header.astro
++++ b/src/components/Header.astro
+@@ -101,7 +101,7 @@ const isActive = (href: string) => (activeNav ? href === activeNav : href === "/
+ 																	path.startsWith(child.href) ? "border-ink bg-sun" : "border-transparent hover:border-ink hover:bg-sun-soft",
+ 																]}>
+ 																{child.icon ? (
+-																	<img src={child.icon} alt="" width="28" height="28" class="h-7 w-7 rounded-md border-2 border-ink bg-white" />
++																	<img src={child.icon} alt="" width="28" height="28" loading="lazy" decoding="async" class="h-7 w-7 rounded-md border-2 border-ink bg-white" />
+ 																) : (
+ 																	<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-ink font-mono text-sm font-bold text-sun" aria-hidden="true">
+ 																		{child.badge}
+diff --git a/src/components/Seo.astro b/src/components/Seo.astro
+index d70121f..8aa10ab 100644
+--- a/src/components/Seo.astro
++++ b/src/components/Seo.astro
+@@ -1,6 +1,8 @@
+ ---
+ import { siteData } from "@/data/site";
+ import { abs, baseGraph } from "@/lib/seo";
++// The main font is preloaded so text appears without a flash (better LCP / CLS).
++import groteskUrl from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
+ 
+ interface Props {
+ 	title: string;
+@@ -56,6 +58,7 @@ const robots = noindex
+ 	<link rel="alternate" type="application/rss+xml" title={`${siteData.name} RSS feed`} href="/rss.xml" />
+ 	<link rel="sitemap" href="/sitemap-index.xml" />
+ 
++	<link rel="preload" href={groteskUrl} as="font" type="font/woff2" crossorigin />
+ 	<meta name="theme-color" content="#ffea00" />
+ 	<meta name="color-scheme" content="light" />
+ 	<link rel="icon" href="/favicon.ico" sizes="48x48" />
+@@ -72,6 +75,7 @@ const robots = noindex
+ 	<meta property="og:description" content={description} />
+ 	<meta property="og:image" content={imageUrl} />
+ 	<meta property="og:image:alt" content={imageAlt} />
++	<meta property="og:image:type" content={/\.jpe?g$/i.test(imageUrl) ? "image/jpeg" : /\.webp$/i.test(imageUrl) ? "image/webp" : "image/png"} />
+ 	<meta property="og:image:width" content="1200" />
+ 	<meta property="og:image:height" content="630" />
+ 	{publishedTime && <meta property="article:published_time" content={publishedTime} />}
+diff --git a/src/components/pages/CategoryPage.astro b/src/components/pages/CategoryPage.astro
+index 80a892f..30b5c0e 100644
+--- a/src/components/pages/CategoryPage.astro
++++ b/src/components/pages/CategoryPage.astro
+@@ -25,7 +25,7 @@ const base = category.path;
+ const path = pageUrl(base, result.page);
+ const suffix = result.page > 1 ? ` (page ${result.page})` : "";
+ const title = `${category.seoTitle ?? category.name}${suffix}`;
+-const description = category.seoDescription ?? category.description;
++const description = (category.seoDescription ?? category.description) + (result.page > 1 ? ` Page ${result.page} of ${result.totalPages}.` : "");
+ const crumbs = [
+ 	{ name: "Home", href: "/" },
+ 	{ name: "Guides", href: "/blog/" },
+diff --git a/src/components/pages/HubPage.astro b/src/components/pages/HubPage.astro
+index 83f9c2c..e31fe87 100644
+--- a/src/components/pages/HubPage.astro
++++ b/src/components/pages/HubPage.astro
+@@ -23,8 +23,11 @@ const base = "/blog/";
+ const path = pageUrl(base, result.page);
+ const suffix = result.page > 1 ? ` (page ${result.page})` : "";
+ const title = `Guides and Comparisons${suffix}`;
++// Page 2+ drops the last sentence so the description stays under 160 characters and differs from page 1.
+ const description =
+-	"Plain-language guides on Philippine banks, e-wallets and internet providers, from MariBank and GCash to Globe, Smart and DITO. Decide before you sign up.";
++	result.page > 1
++		? `Plain-language guides on Philippine banks, e-wallets and internet providers, from MariBank and GCash to Globe, Smart and DITO. Page ${result.page} of ${result.totalPages}.`
++		: "Plain-language guides on Philippine banks, e-wallets and internet providers, from MariBank and GCash to Globe, Smart and DITO. Decide before you sign up.";
+ const crumbs = [
+ 	{ name: "Home", href: "/" },
+ 	{ name: "Guides", href: base },
+diff --git a/src/components/pages/TagPage.astro b/src/components/pages/TagPage.astro
+index ccb9586..8405b41 100644
+--- a/src/components/pages/TagPage.astro
++++ b/src/components/pages/TagPage.astro
+@@ -23,7 +23,7 @@ const base = `/blog/tag/${slug}/`;
+ const path = pageUrl(base, result.page);
+ const suffix = result.page > 1 ? ` (page ${result.page})` : "";
+ const title = `${tag.name} guides${suffix}`;
+-const description = `All Pinoy Techie guides tagged "${tag.name}": ${posts.length} plain-language article${posts.length === 1 ? "" : "s"} on MariBank and digital banking in the Philippines.`;
++const description = `All Pinoy Techie guides tagged "${tag.name}": ${posts.length} plain-language article${posts.length === 1 ? "" : "s"} on MariBank and digital banking in the Philippines.${result.page > 1 ? ` Page ${result.page} of ${result.totalPages}.` : ""}`;
+ const crumbs = [
+ 	{ name: "Home", href: "/" },
+ 	{ name: "Guides", href: "/blog/" },
+diff --git a/src/layouts/BaseLayout.astro b/src/layouts/BaseLayout.astro
+index 41073d9..db2e30b 100644
+--- a/src/layouts/BaseLayout.astro
++++ b/src/layouts/BaseLayout.astro
+@@ -27,7 +27,9 @@ interface Props {
+ }
+ 
+ const { title, suffix = true, activeNav, ...rest } = Astro.props;
+-const fullTitle = suffix && !title.includes(siteData.name) ? `${title} | ${siteData.name}` : title;
++// Add the brand only when the whole title still fits in a Google result (about 60 characters), so it is never cut off.
++const branded = `${title} | ${siteData.name}`;
++const fullTitle = suffix && !title.includes(siteData.name) && branded.length <= 62 ? branded : title;
+ ---
+ 
+ <html lang={siteData.locale}>
+diff --git a/src/pages/about.astro b/src/pages/about.astro
+index 66f9b8d..ccc3129 100644
+--- a/src/pages/about.astro
++++ b/src/pages/about.astro
+@@ -7,7 +7,7 @@ const { social, referral, name } = siteData;
+ 
+ <PageLayout
+ 	title="About Pinoy Techie"
+-	description="Pinoy Techie is a YouTube channel of Philippine facts and stories, plus plain-language MariBank, GCash and Maya guides. See what we make and how referral rewards work."
++	description="Pinoy Techie is a YouTube channel of Philippine facts and stories, plus plain-language MariBank, GCash and Maya guides. See what we make and how rewards work."
+ 	lead="Philippine facts and stories in long videos and Shorts, plus honest guides to MariBank, GCash, Maya and everyday money apps."
+ 	path="/about/"
+ 	type="AboutPage">
+diff --git a/src/pages/rss.xml.ts b/src/pages/rss.xml.ts
+index 2d37db4..285fbc9 100644
+--- a/src/pages/rss.xml.ts
++++ b/src/pages/rss.xml.ts
+@@ -7,9 +7,11 @@ export async function GET(context: APIContext) {
+ 	const posts = getPosts();
+ 	return rss({
+ 		title: `${siteData.name} | Guides`,
+-		description: "Plain-language guides to MariBank, GCash, Maya and digital banking in the Philippines from Pinoy Techie.",
++		description: "Plain-language guides to MariBank, GCash, Maya, digital banks and internet providers in the Philippines from Pinoy Techie.",
+ 		site: context.site!,
+-		customData: `<language>en-ph</language>`,
++		xmlns: { atom: "http://www.w3.org/2005/Atom" },
++		// atom:link rel="self" and lastBuildDate are what feed validators and readers expect. The date is the newest guide, not the build time.
++		customData: `<language>en-ph</language>${posts[0] ? `<lastBuildDate>${posts[0].updatedDate.toUTCString()}</lastBuildDate>` : ""}<atom:link href="${new URL("/rss.xml", context.site!).href}" rel="self" type="application/rss+xml"/>`,
+ 		items: posts.map((post) => ({
+ 			title: post.meta.title,
+ 			description: post.meta.description,
+diff --git a/src/pages/tools/savings-interest-calculator.astro b/src/pages/tools/savings-interest-calculator.astro
+index 7bf6833..d688488 100644
+--- a/src/pages/tools/savings-interest-calculator.astro
++++ b/src/pages/tools/savings-interest-calculator.astro
+@@ -3,6 +3,8 @@ import PageLayout from "@/layouts/PageLayout.astro";
+ import { products, STALE_AFTER_DAYS, WITHHOLDING_TAX } from "@/data/rates";
+ import { estimate, peso } from "@/lib/interest";
+ import { formatAsOf, rowHtml, taxPercent } from "@/lib/calculator-view";
++import { abs, ids } from "@/lib/seo";
++import { siteData } from "@/data/site";
+ 
+ // The table is rendered once at build time for a default case, so it is in the HTML for Google and for visitors without JavaScript.
+ // The script below replaces it as soon as the visitor changes a number.
+@@ -20,10 +22,26 @@ const latestCheck = [...products].map((p) => p.asOf).sort().at(-1)!;
+ <PageLayout
+ 	title="Savings Interest Calculator Philippines (After 20% Tax)"
+ 	heading="Savings Interest Calculator (After 20% Tax)"
+-	description="Free savings interest calculator for the Philippines: compare MariBank, Maya and GCash GSave partner banks after the 20% tax. Every rate shows its date and source."
++	description="Free savings interest calculator for the Philippines: compare MariBank, Maya and GCash GSave banks after the 20% tax. Every rate shows its date and source."
+ 	lead="See what your savings earn in MariBank, Maya and GCash GSave partner banks. Every rate shows the date we checked it and where it comes from."
+ 	path="/tools/savings-interest-calculator/"
+ 	dateModified={`${latestCheck}T00:00:00${"+08:00"}`}
++	schema={[
++		{
++			"@type": "WebApplication",
++			"@id": `${abs("/tools/savings-interest-calculator/")}#app`,
++			name: "Savings Interest Calculator (Philippines)",
++			url: abs("/tools/savings-interest-calculator/"),
++			description: "Free calculator that shows what savings earn in MariBank, Maya and GCash GSave partner banks after the 20% tax.",
++			applicationCategory: "FinanceApplication",
++			operatingSystem: "Any",
++			browserRequirements: "Requires JavaScript",
++			inLanguage: siteData.locale,
++			isAccessibleForFree: true,
++			offers: { "@type": "Offer", price: "0", priceCurrency: "PHP" },
++			publisher: { "@id": ids.org },
++		},
++	]}
+ 	prose={false}>
+ 	<div class="grid gap-8 lg:grid-cols-[22rem_1fr] lg:items-start">
+ 		<form id="calc" class="nb-card space-y-5 bg-white p-5" novalidate>
+diff --git a/src/posts/maribank/how-to-open-maribank-account.md b/src/posts/maribank/how-to-open-maribank-account.md
+index 7fe5c1b..ceecfc6 100644
+--- a/src/posts/maribank/how-to-open-maribank-account.md
++++ b/src/posts/maribank/how-to-open-maribank-account.md
+@@ -1,6 +1,7 @@
+ ---
+ title: "How to Open a MariBank Account in 5 Minutes (and What to Prepare)"
+-description: "The requirements, the steps, and the common snags when signing up for MariBank from your phone."
++seoTitle: "How to Open a MariBank Account: Steps and Requirements"
++description: "The requirements, the steps, and the common snags when signing up for MariBank from your phone, plus what to prepare before you start."
+ pubDate: "2026-04-22T09:00:00+08:00"
+ tags: ["MariBank", "Account Opening", "Guide"]
+ category: "maribank"
+diff --git a/src/posts/maribank/maribank-account-verification-levels-explained.md b/src/posts/maribank/maribank-account-verification-levels-explained.md
+index 96e6ca8..8721509 100644
+--- a/src/posts/maribank/maribank-account-verification-levels-explained.md
++++ b/src/posts/maribank/maribank-account-verification-levels-explained.md
+@@ -1,5 +1,6 @@
+ ---
+ title: "MariBank Verification Levels Explained: What Each Tier Lets You Do"
++seoTitle: "MariBank Verification Levels Explained: What Each Unlocks"
+ description: "Your transaction limits and feature access depend on how verified your account is. Here is what changes at each level and how to upgrade."
+ pubDate: "2026-11-22T12:00:00+08:00"
+ tags: ["MariBank", "Account Opening", "Verification"]
+diff --git a/src/posts/maribank/maribank-free-transfers-instapay-pesonet.md b/src/posts/maribank/maribank-free-transfers-instapay-pesonet.md
+index 5af6d79..9da2e2a 100644
+--- a/src/posts/maribank/maribank-free-transfers-instapay-pesonet.md
++++ b/src/posts/maribank/maribank-free-transfers-instapay-pesonet.md
+@@ -1,5 +1,6 @@
+ ---
+ title: "MariBank Free Transfers: Unlimited InstaPay and PESONet, Explained"
++seoTitle: "MariBank Free Transfers: InstaPay and PESONet Explained"
+ description: "MariBank brought back unlimited free transfers. Here is how it works, what changed, and why it matters for daily banking."
+ pubDate: "2026-07-20T09:00:00+08:00"
+ tags: ["MariBank", "Transfers", "InstaPay"]
+diff --git a/src/posts/maribank/maribank-interest-calculation-10k-50k-100k.md b/src/posts/maribank/maribank-interest-calculation-10k-50k-100k.md
+index 3264898..4a0fd59 100644
+--- a/src/posts/maribank/maribank-interest-calculation-10k-50k-100k.md
++++ b/src/posts/maribank/maribank-interest-calculation-10k-50k-100k.md
+@@ -1,6 +1,7 @@
+ ---
+ title: "MariBank Interest Calculation: What You Actually Earn on ₱10K, ₱50K, and ₱100K"
+-description: "Gross rate vs net after 20% tax, with daily crediting factored in. Real peso figures for common balances."
++seoTitle: "MariBank Interest: What You Earn on ₱10K, ₱50K, ₱100K"
++description: "Gross rate vs net after 20% tax, with daily crediting factored in. Real peso figures for ₱10K, ₱50K and ₱100K balances so you can see what you keep."
+ pubDate: "2026-11-25T12:00:00+08:00"
+ tags: ["MariBank", "Savings", "Interest Rates"]
+ category: "maribank"
+diff --git a/src/posts/maribank/maribank-pdic-bsp-safety.md b/src/posts/maribank/maribank-pdic-bsp-safety.md
+index 93c64c1..bf97dab 100644
+--- a/src/posts/maribank/maribank-pdic-bsp-safety.md
++++ b/src/posts/maribank/maribank-pdic-bsp-safety.md
+@@ -1,5 +1,6 @@
+ ---
+ title: "Is Your Money Safe in MariBank? BSP License and PDIC Coverage Explained"
++seoTitle: "Is MariBank Safe? BSP License and PDIC Coverage Explained"
+ description: "MariBank is regulated by the Bangko Sentral ng Pilipinas and deposits are insured by PDIC up to ₱1,000,000. Here is what that actually means."
+ pubDate: "2026-01-20T09:00:00+08:00"
+ tags: ["MariBank", "Safety", "PDIC"]
+diff --git a/src/posts/maribank/maribank-pdic-splitting-strategy-over-1-million.md b/src/posts/maribank/maribank-pdic-splitting-strategy-over-1-million.md
+index 648a39a..4bcbbf9 100644
+--- a/src/posts/maribank/maribank-pdic-splitting-strategy-over-1-million.md
++++ b/src/posts/maribank/maribank-pdic-splitting-strategy-over-1-million.md
+@@ -1,5 +1,6 @@
+ ---
+ title: "How to Keep More Than ₱1,000,000 Safe Across Philippine Banks"
++seoTitle: "Keep More Than ₱1,000,000 Safe Across Philippine Banks"
+ description: "PDIC coverage is per depositor per bank. Here is how to split large savings across multiple institutions without losing insurance protection."
+ pubDate: "2026-11-28T12:00:00+08:00"
+ tags: ["MariBank", "PDIC", "Safety"]
+diff --git a/src/posts/maribank/maribank-promos-rewards-2026-whats-worth-using.md b/src/posts/maribank/maribank-promos-rewards-2026-whats-worth-using.md
+index beb6db2..a3beefa 100644
+--- a/src/posts/maribank/maribank-promos-rewards-2026-whats-worth-using.md
++++ b/src/posts/maribank/maribank-promos-rewards-2026-whats-worth-using.md
+@@ -1,5 +1,6 @@
+ ---
+ title: "MariBank Promos and Rewards in 2026: What's Actually Worth Using"
++seoTitle: "MariBank Promos and Rewards 2026: What's Worth Using"
+ description: "A running list of the load discounts, bill cashback, referral rewards, and the terms that determine whether they are worth the effort."
+ pubDate: "2026-11-29T12:00:00+08:00"
+ tags: ["MariBank", "Promos", "Rewards"]
+diff --git a/src/posts/maribank/maribank-referral-code-guide-588-promo.md b/src/posts/maribank/maribank-referral-code-guide-588-promo.md
+index 6e5cfe0..c48f786 100644
+--- a/src/posts/maribank/maribank-referral-code-guide-588-promo.md
++++ b/src/posts/maribank/maribank-referral-code-guide-588-promo.md
+@@ -1,6 +1,7 @@
+ ---
+ title: "MariBank Referral Code Guide: How the ₱588 Promo Actually Works"
+-description: "The eligibility rules, common disqualification mistakes, and payout timing for MariBank's referral reward."
++seoTitle: "MariBank Referral Code Guide: How the ₱588 Promo Works"
++description: "The eligibility rules, common disqualification mistakes, and payout timing for MariBank's ₱588 referral reward, so you know what to check first."
+ pubDate: "2026-11-23T12:00:00+08:00"
+ tags: ["MariBank", "Referral", "Promo"]
+ category: "maribank"
+diff --git a/src/posts/maribank/maribank-savings-rate-guide.md b/src/posts/maribank/maribank-savings-rate-guide.md
+index d85f214..4a4292d 100644
+--- a/src/posts/maribank/maribank-savings-rate-guide.md
++++ b/src/posts/maribank/maribank-savings-rate-guide.md
+@@ -1,5 +1,6 @@
+ ---
+ title: "MariBank Savings Rate in 2026: How the 3.25% and 3.75% Tiers Actually Work"
++seoTitle: "MariBank Savings Rate 2026: The 3.25% and 3.75% Tiers"
+ description: "A clear breakdown of MariBank's savings interest tiers, daily crediting, and the 20% withholding tax you need to factor in."
+ pubDate: "2026-02-15T09:00:00+08:00"
+ tags: ["MariBank", "Savings", "Interest Rates"]
+diff --git a/src/posts/maribank/maribank-scams-fake-referral-phishing-guide.md b/src/posts/maribank/maribank-scams-fake-referral-phishing-guide.md
+index ba0056b..e7e1912 100644
+--- a/src/posts/maribank/maribank-scams-fake-referral-phishing-guide.md
++++ b/src/posts/maribank/maribank-scams-fake-referral-phishing-guide.md
+@@ -1,6 +1,7 @@
+ ---
+ title: "MariBank Scams to Watch For: Fake Codes, Phishing Links, and Impersonators"
+-description: "The specific red flags that separate the real MariBank from pages and people pretending to be it."
++seoTitle: "MariBank Scams: Fake Codes, Phishing Links, Impersonators"
++description: "The specific red flags that separate the real MariBank from fake referral codes, phishing links and people pretending to be it."
+ pubDate: "2026-11-27T12:00:00+08:00"
+ tags: ["MariBank", "Safety", "Scams"]
+ category: "maribank"
+diff --git a/src/posts/maribank/maribank-shopee-sea-group-ecosystem.md b/src/posts/maribank/maribank-shopee-sea-group-ecosystem.md
+index 7e53d11..1bab927 100644
+--- a/src/posts/maribank/maribank-shopee-sea-group-ecosystem.md
++++ b/src/posts/maribank/maribank-shopee-sea-group-ecosystem.md
+@@ -1,5 +1,6 @@
+ ---
+ title: "MariBank and Shopee: How the Sea Group Ecosystem Changes the Math"
++seoTitle: "MariBank and Shopee: How the Sea Group Ecosystem Works"
+ description: "Free transfers from ShopeePay, cashback on bills, and why being part of Sea Group makes MariBank stickier than a standalone bank."
+ pubDate: "2026-06-12T09:00:00+08:00"
+ tags: ["MariBank", "Shopee", "Ecosystem"]
+diff --git a/src/posts/maribank/maribank-time-deposit-guide.md b/src/posts/maribank/maribank-time-deposit-guide.md
+index ed17967..75de1a2 100644
+--- a/src/posts/maribank/maribank-time-deposit-guide.md
++++ b/src/posts/maribank/maribank-time-deposit-guide.md
+@@ -1,5 +1,6 @@
+ ---
+ title: "MariBank Time Deposit: 3.75% for 1 or 3 Months with a ₱100 Minimum"
++seoTitle: "MariBank Time Deposit: 3.75% for 1 or 3 Months"
+ description: "A quick guide to MariBank's time deposit product, how interest is paid upfront, and when auto-renewal makes sense."
+ pubDate: "2026-05-05T09:00:00+08:00"
+ tags: ["MariBank", "Time Deposit", "Savings"]
+diff --git a/src/posts/maribank/maribank-time-deposit-vs-savings-worked-example.md b/src/posts/maribank/maribank-time-deposit-vs-savings-worked-example.md
+index 658211b..3b9d9c5 100644
+--- a/src/posts/maribank/maribank-time-deposit-vs-savings-worked-example.md
++++ b/src/posts/maribank/maribank-time-deposit-vs-savings-worked-example.md
+@@ -1,5 +1,6 @@
+ ---
+ title: "MariBank Time Deposit vs Savings: A Worked Example for ₱50,000"
++seoTitle: "MariBank Time Deposit vs Savings: Example for ₱50,000"
+ description: "The rate difference is 0.50%, but the liquidity trade-off and upfront interest crediting change the math. Here are the actual numbers."
+ pubDate: "2026-11-24T12:00:00+08:00"
+ tags: ["MariBank", "Time Deposit", "Savings"]
+diff --git a/src/posts/maribank/maribank-vs-cimb-vs-tonik-digital-bank-comparison.md b/src/posts/maribank/maribank-vs-cimb-vs-tonik-digital-bank-comparison.md
+index f68d620..b341a50 100644
+--- a/src/posts/maribank/maribank-vs-cimb-vs-tonik-digital-bank-comparison.md
++++ b/src/posts/maribank/maribank-vs-cimb-vs-tonik-digital-bank-comparison.md
+@@ -1,5 +1,6 @@
+ ---
+ title: "MariBank vs CIMB vs Tonik: Which Digital Bank Pays More in 2026?"
++seoTitle: "MariBank vs CIMB vs Tonik: Which Pays More in 2026?"
+ description: "A three-way comparison of savings rates, time deposit terms, PDIC coverage, and the catches behind each bank's headline number."
+ pubDate: "2026-11-21T12:00:00+08:00"
+ tags: ["MariBank", "CIMB", "Tonik", "Comparison"]
+diff --git a/src/posts/maribank/maribank-vs-traditional-bank-philippines.md b/src/posts/maribank/maribank-vs-traditional-bank-philippines.md
+index 70547c5..3a22573 100644
+--- a/src/posts/maribank/maribank-vs-traditional-bank-philippines.md
++++ b/src/posts/maribank/maribank-vs-traditional-bank-philippines.md
+@@ -1,5 +1,6 @@
+ ---
+ title: "MariBank vs a Traditional Bank: Where the Digital Bank Actually Wins"
++seoTitle: "MariBank vs a Traditional Bank: Where Digital Wins"
+ description: "No maintaining balance, higher rates, and free transfers. But traditional banks still have branches and broader services. Here is the honest split."
+ pubDate: "2026-08-14T09:00:00+08:00"
+ tags: ["MariBank", "Comparison", "Banking"]
+diff --git a/src/posts/maribank/maricard-fees-atm-limits.md b/src/posts/maribank/maricard-fees-atm-limits.md
+index a429b09..6fc256a 100644
+--- a/src/posts/maribank/maricard-fees-atm-limits.md
++++ b/src/posts/maribank/maricard-fees-atm-limits.md
+@@ -1,5 +1,6 @@
+ ---
+ title: "MariCard Debit Card Fees: ATM Withdrawals, FX Charges, and Limits"
++seoTitle: "MariCard Fees: ATM Withdrawals, FX Charges and Limits"
+ description: "Local ATM fees, the 0% vs 2% foreign transaction split, and how to check your daily withdrawal cap before you travel."
+ pubDate: "2026-03-10T09:00:00+08:00"
+ tags: ["MariBank", "MariCard", "Fees"]

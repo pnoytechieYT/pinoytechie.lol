@@ -688,7 +688,7 @@ const report = [
 		? `\n### New topic ideas (${newTopics.length})\nThe queue was empty, so ${topicProvider} proposed these. They are saved in \`automation/topics-ai/${CATEGORY}.json\`. Edit that file in this PR to remove any you don't want, or just merge to approve them all.\n${newTopics.map((t, i) => `${i + 1}. ${t.title}${i === 0 ? " **(written in this PR)**" : ""}`).join("\n")}`
 		: "",
 	"",
-	"_AI-generated. The post shows “By Pinoy Techie via AI” under the title and its official sources at the end._",
+	"_AI-drafted. The page shows its official sources at the end; read it before merging, you are the reviewer._",
 ].join("\n");
 await fs.writeFile(REPORT_FILE, report, "utf8");
 

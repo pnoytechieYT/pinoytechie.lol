@@ -128,7 +128,6 @@ const schema = [
 			<p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs font-bold uppercase text-ink">
 				<span>
 					By <a href="/about/" class="underline decoration-2 underline-offset-4 hover:bg-ink hover:text-sun">{siteData.author.name}</a>
-					{post.meta.aiGenerated && (<> via <a href="/editorial-policy/#ai-assisted" title="This guide was drafted with AI. Read how we use AI and check it." class="underline decoration-2 underline-offset-4 hover:bg-ink hover:text-sun">AI</a></>)}
 				</span>
 				<span aria-hidden="true">·</span>
 				<span>Published <time datetime={post.pubDate.toISOString()}>{formatDateShort(post.pubDate)}</time></span>
