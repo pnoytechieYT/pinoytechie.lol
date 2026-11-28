@@ -1,6 +1,7 @@
 ---
 title: "How to Open a MariBank Account in 5 Minutes (and What to Prepare)"
-description: "The requirements, the steps, and the common snags when signing up for MariBank from your phone."
+seoTitle: "How to Open a MariBank Account: Steps and Requirements"
+description: "The requirements, the steps, and the common snags when signing up for MariBank from your phone, plus what to prepare before you start."
 pubDate: "2026-04-22T09:00:00+08:00"
 tags: ["MariBank", "Account Opening", "Guide"]
 category: "maribank"

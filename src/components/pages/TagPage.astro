@@ -23,7 +23,7 @@ const base = `/blog/tag/${slug}/`;
 const path = pageUrl(base, result.page);
 const suffix = result.page > 1 ? ` (page ${result.page})` : "";
 const title = `${tag.name} guides${suffix}`;
-const description = `All Pinoy Techie guides tagged "${tag.name}": ${posts.length} plain-language article${posts.length === 1 ? "" : "s"} on MariBank and digital banking in the Philippines.`;
+const description = `All Pinoy Techie guides tagged "${tag.name}": ${posts.length} plain-language article${posts.length === 1 ? "" : "s"} on MariBank and digital banking in the Philippines.${result.page > 1 ? ` Page ${result.page} of ${result.totalPages}.` : ""}`;
 const crumbs = [
 	{ name: "Home", href: "/" },
 	{ name: "Guides", href: "/blog/" },

@@ -1,5 +1,6 @@
 ---
 title: "MariBank vs a Traditional Bank: Where the Digital Bank Actually Wins"
+seoTitle: "MariBank vs a Traditional Bank: Where Digital Wins"
 description: "No maintaining balance, higher rates, and free transfers. But traditional banks still have branches and broader services. Here is the honest split."
 pubDate: "2026-08-14T09:00:00+08:00"
 tags: ["MariBank", "Comparison", "Banking"]

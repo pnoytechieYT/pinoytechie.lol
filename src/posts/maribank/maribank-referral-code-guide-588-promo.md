@@ -1,6 +1,7 @@
 ---
 title: "MariBank Referral Code Guide: How the ₱588 Promo Actually Works"
-description: "The eligibility rules, common disqualification mistakes, and payout timing for MariBank's referral reward."
+seoTitle: "MariBank Referral Code Guide: How the ₱588 Promo Works"
+description: "The eligibility rules, common disqualification mistakes, and payout timing for MariBank's ₱588 referral reward, so you know what to check first."
 pubDate: "2026-11-23T12:00:00+08:00"
 tags: ["MariBank", "Referral", "Promo"]
 category: "maribank"

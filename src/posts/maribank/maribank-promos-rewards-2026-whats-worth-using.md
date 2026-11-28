@@ -1,5 +1,6 @@
 ---
 title: "MariBank Promos and Rewards in 2026: What's Actually Worth Using"
+seoTitle: "MariBank Promos and Rewards 2026: What's Worth Using"
 description: "A running list of the load discounts, bill cashback, referral rewards, and the terms that determine whether they are worth the effort."
 pubDate: "2026-11-29T12:00:00+08:00"
 tags: ["MariBank", "Promos", "Rewards"]

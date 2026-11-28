@@ -1,5 +1,6 @@
 ---
 title: "How to Keep More Than ₱1,000,000 Safe Across Philippine Banks"
+seoTitle: "Keep More Than ₱1,000,000 Safe Across Philippine Banks"
 description: "PDIC coverage is per depositor per bank. Here is how to split large savings across multiple institutions without losing insurance protection."
 pubDate: "2026-11-28T12:00:00+08:00"
 tags: ["MariBank", "PDIC", "Safety"]

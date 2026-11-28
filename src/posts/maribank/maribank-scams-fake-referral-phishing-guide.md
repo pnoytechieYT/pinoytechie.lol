@@ -1,6 +1,7 @@
 ---
 title: "MariBank Scams to Watch For: Fake Codes, Phishing Links, and Impersonators"
-description: "The specific red flags that separate the real MariBank from pages and people pretending to be it."
+seoTitle: "MariBank Scams: Fake Codes, Phishing Links, Impersonators"
+description: "The specific red flags that separate the real MariBank from fake referral codes, phishing links and people pretending to be it."
 pubDate: "2026-11-27T12:00:00+08:00"
 tags: ["MariBank", "Safety", "Scams"]
 category: "maribank"

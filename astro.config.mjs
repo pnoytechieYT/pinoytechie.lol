@@ -87,6 +87,43 @@ function readLiveCategories() {
 
 const liveCategories = readLiveCategories();
 
+/**
+ * <lastmod> for the pages that list guides (home, /blog/, each category): the newest live guide they show.
+ * It is a real date (the latest post's updated/published date), never the build time.
+ */
+function readHubLastmods() {
+	const root = path.resolve("src/posts");
+	const map = new Map();
+	if (!fs.existsSync(root)) return map;
+	const bump = (key, date) => {
+		if (!map.has(key) || date > map.get(key)) map.set(key, date);
+	};
+	for (const folder of fs.readdirSync(root, { withFileTypes: true })) {
+		if (!folder.isDirectory()) continue;
+		for (const file of fs.readdirSync(path.join(root, folder.name))) {
+			if (!file.endsWith(".md")) continue;
+			const front = fs.readFileSync(path.join(root, folder.name, file), "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
+			if (/^draft:\s*true\s*$/m.test(front)) continue;
+			const read = (key) => {
+				let raw = (front.match(new RegExp(`^${key}:\\s*(.+)$`, "m"))?.[1] ?? "").trim().replace(/^["']|["']$/g, "").replace(" ", "T");
+				if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) raw += "T00:00:00";
+				if (raw && !/(Z|[+-]\d{2}:?\d{2})$/i.test(raw)) raw += PH_OFFSET;
+				const d = new Date(raw);
+				return Number.isNaN(d.getTime()) ? null : d;
+			};
+			const published = read("pubDate");
+			if (!published || published > new Date()) continue; // scheduled posts are not live yet
+			const date = read("updatedDate") ?? published;
+			bump(`/blog/category/${folder.name}/`, date);
+			bump("/blog/", date);
+			bump("/", date);
+		}
+	}
+	return map;
+}
+
+const hubLastmods = readHubLastmods();
+
 // https://astro.build/config
 export default defineConfig({
 	site: SITE,
@@ -115,7 +152,7 @@ export default defineConfig({
 			},
 			serialize(item) {
 				const slug = item.url.match(/\/blog\/([^/]+)\/?$/)?.[1];
-				const lastmod = slug && slug !== "tag" ? postLastmods.get(slug) : undefined;
+				const lastmod = slug && slug !== "tag" ? postLastmods.get(slug) : hubLastmods.get(new URL(item.url).pathname);
 				if (lastmod) item.lastmod = lastmod.toISOString();
 				return item;
 			},

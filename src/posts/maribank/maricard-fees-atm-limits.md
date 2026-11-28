@@ -1,5 +1,6 @@
 ---
 title: "MariCard Debit Card Fees: ATM Withdrawals, FX Charges, and Limits"
+seoTitle: "MariCard Fees: ATM Withdrawals, FX Charges and Limits"
 description: "Local ATM fees, the 0% vs 2% foreign transaction split, and how to check your daily withdrawal cap before you travel."
 pubDate: "2026-03-10T09:00:00+08:00"
 tags: ["MariBank", "MariCard", "Fees"]

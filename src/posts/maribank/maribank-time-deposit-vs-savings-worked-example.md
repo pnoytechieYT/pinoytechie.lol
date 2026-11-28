@@ -1,5 +1,6 @@
 ---
 title: "MariBank Time Deposit vs Savings: A Worked Example for ₱50,000"
+seoTitle: "MariBank Time Deposit vs Savings: Example for ₱50,000"
 description: "The rate difference is 0.50%, but the liquidity trade-off and upfront interest crediting change the math. Here are the actual numbers."
 pubDate: "2026-11-24T12:00:00+08:00"
 tags: ["MariBank", "Time Deposit", "Savings"]

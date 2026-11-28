@@ -25,7 +25,7 @@ const base = category.path;
 const path = pageUrl(base, result.page);
 const suffix = result.page > 1 ? ` (page ${result.page})` : "";
 const title = `${category.seoTitle ?? category.name}${suffix}`;
-const description = category.seoDescription ?? category.description;
+const description = (category.seoDescription ?? category.description) + (result.page > 1 ? ` Page ${result.page} of ${result.totalPages}.` : "");
 const crumbs = [
 	{ name: "Home", href: "/" },
 	{ name: "Guides", href: "/blog/" },

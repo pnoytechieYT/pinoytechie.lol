@@ -23,8 +23,11 @@ const base = "/blog/";
 const path = pageUrl(base, result.page);
 const suffix = result.page > 1 ? ` (page ${result.page})` : "";
 const title = `Guides and Comparisons${suffix}`;
+// Page 2+ drops the last sentence so the description stays under 160 characters and differs from page 1.
 const description =
-	"Plain-language guides on Philippine banks, e-wallets and internet providers, from MariBank and GCash to Globe, Smart and DITO. Decide before you sign up.";
+	result.page > 1
+		? `Plain-language guides on Philippine banks, e-wallets and internet providers, from MariBank and GCash to Globe, Smart and DITO. Page ${result.page} of ${result.totalPages}.`
+		: "Plain-language guides on Philippine banks, e-wallets and internet providers, from MariBank and GCash to Globe, Smart and DITO. Decide before you sign up.";
 const crumbs = [
 	{ name: "Home", href: "/" },
 	{ name: "Guides", href: base },

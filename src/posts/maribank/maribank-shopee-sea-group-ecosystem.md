@@ -1,5 +1,6 @@
 ---
 title: "MariBank and Shopee: How the Sea Group Ecosystem Changes the Math"
+seoTitle: "MariBank and Shopee: How the Sea Group Ecosystem Works"
 description: "Free transfers from ShopeePay, cashback on bills, and why being part of Sea Group makes MariBank stickier than a standalone bank."
 pubDate: "2026-06-12T09:00:00+08:00"
 tags: ["MariBank", "Shopee", "Ecosystem"]

@@ -27,7 +27,9 @@ interface Props {
 }
 
 const { title, suffix = true, activeNav, ...rest } = Astro.props;
-const fullTitle = suffix && !title.includes(siteData.name) ? `${title} | ${siteData.name}` : title;
+// Add the brand only when the whole title still fits in a Google result (about 60 characters), so it is never cut off.
+const branded = `${title} | ${siteData.name}`;
+const fullTitle = suffix && !title.includes(siteData.name) && branded.length <= 62 ? branded : title;
 ---
 
 <html lang={siteData.locale}>

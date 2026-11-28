@@ -101,7 +101,7 @@ const isActive = (href: string) => (activeNav ? href === activeNav : href === "/
 																	path.startsWith(child.href) ? "border-ink bg-sun" : "border-transparent hover:border-ink hover:bg-sun-soft",
 																]}>
 																{child.icon ? (
-																	<img src={child.icon} alt="" width="28" height="28" class="h-7 w-7 rounded-md border-2 border-ink bg-white" />
+																	<img src={child.icon} alt="" width="28" height="28" loading="lazy" decoding="async" class="h-7 w-7 rounded-md border-2 border-ink bg-white" />
 																) : (
 																	<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-ink font-mono text-sm font-bold text-sun" aria-hidden="true">
 																		{child.badge}

@@ -1,5 +1,6 @@
 ---
 title: "MariBank Free Transfers: Unlimited InstaPay and PESONet, Explained"
+seoTitle: "MariBank Free Transfers: InstaPay and PESONet Explained"
 description: "MariBank brought back unlimited free transfers. Here is how it works, what changed, and why it matters for daily banking."
 pubDate: "2026-07-20T09:00:00+08:00"
 tags: ["MariBank", "Transfers", "InstaPay"]

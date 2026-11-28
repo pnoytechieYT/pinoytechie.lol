@@ -1,6 +1,7 @@
 ---
 title: "MariBank Interest Calculation: What You Actually Earn on ₱10K, ₱50K, and ₱100K"
-description: "Gross rate vs net after 20% tax, with daily crediting factored in. Real peso figures for common balances."
+seoTitle: "MariBank Interest: What You Earn on ₱10K, ₱50K, ₱100K"
+description: "Gross rate vs net after 20% tax, with daily crediting factored in. Real peso figures for ₱10K, ₱50K and ₱100K balances so you can see what you keep."
 pubDate: "2026-11-25T12:00:00+08:00"
 tags: ["MariBank", "Savings", "Interest Rates"]
 category: "maribank"

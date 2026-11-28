@@ -1,6 +1,8 @@
 ---
 import { siteData } from "@/data/site";
 import { abs, baseGraph } from "@/lib/seo";
+// The main font is preloaded so text appears without a flash (better LCP / CLS).
+import groteskUrl from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
 
 interface Props {
 	title: string;
@@ -56,6 +58,7 @@ const robots = noindex
 	<link rel="alternate" type="application/rss+xml" title={`${siteData.name} RSS feed`} href="/rss.xml" />
 	<link rel="sitemap" href="/sitemap-index.xml" />
 
+	<link rel="preload" href={groteskUrl} as="font" type="font/woff2" crossorigin />
 	<meta name="theme-color" content="#ffea00" />
 	<meta name="color-scheme" content="light" />
 	<link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -72,6 +75,7 @@ const robots = noindex
 	<meta property="og:description" content={description} />
 	<meta property="og:image" content={imageUrl} />
 	<meta property="og:image:alt" content={imageAlt} />
+	<meta property="og:image:type" content={/\.jpe?g$/i.test(imageUrl) ? "image/jpeg" : /\.webp$/i.test(imageUrl) ? "image/webp" : "image/png"} />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	{publishedTime && <meta property="article:published_time" content={publishedTime} />}

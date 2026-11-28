@@ -1,5 +1,6 @@
 ---
 title: "MariBank Verification Levels Explained: What Each Tier Lets You Do"
+seoTitle: "MariBank Verification Levels Explained: What Each Unlocks"
 description: "Your transaction limits and feature access depend on how verified your account is. Here is what changes at each level and how to upgrade."
 pubDate: "2026-11-22T12:00:00+08:00"
 tags: ["MariBank", "Account Opening", "Verification"]

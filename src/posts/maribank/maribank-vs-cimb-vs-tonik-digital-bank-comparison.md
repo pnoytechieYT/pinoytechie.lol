@@ -1,5 +1,6 @@
 ---
 title: "MariBank vs CIMB vs Tonik: Which Digital Bank Pays More in 2026?"
+seoTitle: "MariBank vs CIMB vs Tonik: Which Pays More in 2026?"
 description: "A three-way comparison of savings rates, time deposit terms, PDIC coverage, and the catches behind each bank's headline number."
 pubDate: "2026-11-21T12:00:00+08:00"
 tags: ["MariBank", "CIMB", "Tonik", "Comparison"]

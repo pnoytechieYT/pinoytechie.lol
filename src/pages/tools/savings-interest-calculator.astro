@@ -3,6 +3,8 @@ import PageLayout from "@/layouts/PageLayout.astro";
 import { products, STALE_AFTER_DAYS, WITHHOLDING_TAX } from "@/data/rates";
 import { estimate, peso } from "@/lib/interest";
 import { formatAsOf, rowHtml, taxPercent } from "@/lib/calculator-view";
+import { abs, ids } from "@/lib/seo";
+import { siteData } from "@/data/site";
 
 // The table is rendered once at build time for a default case, so it is in the HTML for Google and for visitors without JavaScript.
 // The script below replaces it as soon as the visitor changes a number.
@@ -20,10 +22,26 @@ const latestCheck = [...products].map((p) => p.asOf).sort().at(-1)!;
 <PageLayout
 	title="Savings Interest Calculator Philippines (After 20% Tax)"
 	heading="Savings Interest Calculator (After 20% Tax)"
-	description="Free savings interest calculator for the Philippines: compare MariBank, Maya and GCash GSave partner banks after the 20% tax. Every rate shows its date and source."
+	description="Free savings interest calculator for the Philippines: compare MariBank, Maya and GCash GSave banks after the 20% tax. Every rate shows its date and source."
 	lead="See what your savings earn in MariBank, Maya and GCash GSave partner banks. Every rate shows the date we checked it and where it comes from."
 	path="/tools/savings-interest-calculator/"
 	dateModified={`${latestCheck}T00:00:00${"+08:00"}`}
+	schema={[
+		{
+			"@type": "WebApplication",
+			"@id": `${abs("/tools/savings-interest-calculator/")}#app`,
+			name: "Savings Interest Calculator (Philippines)",
+			url: abs("/tools/savings-interest-calculator/"),
+			description: "Free calculator that shows what savings earn in MariBank, Maya and GCash GSave partner banks after the 20% tax.",
+			applicationCategory: "FinanceApplication",
+			operatingSystem: "Any",
+			browserRequirements: "Requires JavaScript",
+			inLanguage: siteData.locale,
+			isAccessibleForFree: true,
+			offers: { "@type": "Offer", price: "0", priceCurrency: "PHP" },
+			publisher: { "@id": ids.org },
+		},
+	]}
 	prose={false}>
 	<div class="grid gap-8 lg:grid-cols-[22rem_1fr] lg:items-start">
 		<form id="calc" class="nb-card space-y-5 bg-white p-5" novalidate>

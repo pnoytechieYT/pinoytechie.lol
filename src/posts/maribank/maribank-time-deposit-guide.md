@@ -1,5 +1,6 @@
 ---
 title: "MariBank Time Deposit: 3.75% for 1 or 3 Months with a ₱100 Minimum"
+seoTitle: "MariBank Time Deposit: 3.75% for 1 or 3 Months"
 description: "A quick guide to MariBank's time deposit product, how interest is paid upfront, and when auto-renewal makes sense."
 pubDate: "2026-05-05T09:00:00+08:00"
 tags: ["MariBank", "Time Deposit", "Savings"]
