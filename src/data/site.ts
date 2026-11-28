@@ -23,9 +23,11 @@ export const siteData = {
 	description:
 		"Philippine facts and stories in videos and Shorts from the Pinoy Techie YouTube channel, plus independent, plain-language MariBank, GCash and Maya guides.",
 
-	logo: { src: "/logo.png", small: "/logo-128.png", width: 512, height: 512 },
+	logo: { src: "/logo.png", small: "/logo-128.png", icon: "/logo-96.webp", width: 512, height: 512 },
 	// MariBank's own app icon, shown so visitors can recognise it
 	maribankLogo: "/maribank-logo.png",
+	// 96px WebP of the same icon for on-page use (it is only ever shown at 20-48px)
+	maribankIcon: "/maribank-logo-96.webp",
 	ogImage: "/og-default.png",
 	ogImageAlt:
 		"Pinoy Techie logo: an eagle with lightning bolts on a yellow circle",

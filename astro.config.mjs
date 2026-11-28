@@ -128,6 +128,9 @@ const hubLastmods = readHubLastmods();
 export default defineConfig({
 	site: SITE,
 	compressHTML: true,
+	// The whole stylesheet is ~12 KB, so inline it: no render-blocking CSS request, and the fonts are
+	// discovered while the HTML is parsed instead of after the CSS arrives.
+	build: { inlineStylesheets: "always" },
 	// Start loading a page when a visitor hovers over (or touches) its link, so clicks feel instant.
 	prefetch: { prefetchAll: true, defaultStrategy: "hover" },
 	markdown: {

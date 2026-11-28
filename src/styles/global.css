@@ -116,7 +116,7 @@
 		box-shadow: 0 0 0 0 var(--color-ink);
 	}
 	.nb-btn-red {
-		background: var(--color-flame);
+		background: var(--color-flame-deep);
 		color: #fff;
 	}
 	.nb-btn-dark {
@@ -154,7 +154,7 @@
 		color: var(--color-sun);
 	}
 	.nb-tag-red {
-		background: var(--color-flame);
+		background: var(--color-flame-deep);
 		color: #fff;
 	}
 
@@ -943,7 +943,7 @@
 	box-shadow: 2px 2px 0 0 var(--color-ink);
 }
 .prose-article .code-copy:hover {
-	background: var(--color-flame);
+	background: var(--color-flame-deep);
 	color: #fff;
 }
 .prose-article .code-copy:active {

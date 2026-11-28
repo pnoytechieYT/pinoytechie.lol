@@ -1,6 +1,12 @@
 ---
 import { homeVideo } from "@/data/videos";
 
+/**
+ * Click-to-play YouTube embed ("facade").
+ * Only a thumbnail is loaded with the page. The real player iframe (about 1 MB of YouTube JavaScript,
+ * extra fonts, cookies and third-party requests) is created when the visitor presses play.
+ * Without JavaScript the thumbnail is a plain link to the video on YouTube.
+ */
 interface Props {
 	id?: string;
 	si?: string;
@@ -9,17 +15,66 @@ interface Props {
 }
 const { id = homeVideo.id, si, title = homeVideo.title, class: className } = Astro.props;
 const query = si ? `?si=${encodeURIComponent(si)}` : "";
+// vi_webp = the same thumbnail as WebP (about 30% smaller). hqdefault always exists, even for old videos.
+const thumb = `https://i.ytimg.com/vi_webp/${id}/hqdefault.webp`;
 ---
 
 <!-- youtube-nocookie.com: the same player, but YouTube sets no tracking cookies until the video is played -->
 <div class:list={["aspect-video w-full overflow-hidden rounded-lg border-[3px] border-ink bg-ink shadow-hard-lg", className]}>
-	<iframe
-		class="h-full w-full"
-		src={`https://www.youtube-nocookie.com/embed/${id}${query}`}
-		title={title}
-		loading="lazy"
-		frameborder="0"
-		allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-		referrerpolicy="strict-origin-when-cross-origin"
-		allowfullscreen></iframe>
+	<a
+		href={`https://www.youtube.com/watch?v=${id}`}
+		class="group relative block h-full w-full cursor-pointer"
+		data-yt-id={id}
+		data-yt-query={query}
+		data-yt-title={title}
+		aria-label={`Play video: ${title}`}>
+		<img
+			src={thumb}
+			alt=""
+			width="480"
+			height="360"
+			loading="lazy"
+			decoding="async"
+			class="h-full w-full object-cover transition-opacity group-hover:opacity-90" />
+		<span
+			aria-hidden="true"
+			class="pointer-events-none absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-ink bg-sun shadow-hard-sm transition-transform group-hover:scale-110 sm:h-20 sm:w-20">
+			<svg viewBox="0 0 24 24" class="ml-1 h-7 w-7 sm:h-9 sm:w-9" fill="#111"><path d="M8 5v14l11-7z"></path></svg>
+		</span>
+	</a>
 </div>
+
+<script>
+	// One listener for every embed on the page.
+	function warmUp() {
+		if (document.querySelector("link[data-yt-preconnect]")) return;
+		const link = document.createElement("link");
+		link.rel = "preconnect";
+		link.href = "https://www.youtube-nocookie.com";
+		link.setAttribute("data-yt-preconnect", "");
+		document.head.append(link);
+	}
+	document.addEventListener("pointerover", (e) => {
+		if (e.target instanceof Element && e.target.closest("[data-yt-id]")) warmUp();
+	}, { passive: true });
+	document.addEventListener("focusin", (e) => {
+		if (e.target instanceof Element && e.target.closest("[data-yt-id]")) warmUp();
+	});
+
+	document.addEventListener("click", (e) => {
+		const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[data-yt-id]") : null;
+		if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+		e.preventDefault();
+
+		const query = link.dataset.ytQuery ?? "";
+		const iframe = document.createElement("iframe");
+		iframe.className = "h-full w-full";
+		iframe.src = `https://www.youtube-nocookie.com/embed/${link.dataset.ytId}${query}${query ? "&" : "?"}autoplay=1`;
+		iframe.title = link.dataset.ytTitle ?? "YouTube video";
+		iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+		iframe.referrerPolicy = "strict-origin-when-cross-origin";
+		iframe.allowFullscreen = true;
+		link.replaceWith(iframe);
+		iframe.focus();
+	});
+</script>
