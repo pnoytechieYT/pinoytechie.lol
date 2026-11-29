@@ -23,29 +23,31 @@ const tool = getTool("/tools/juanfi-portal/");
 		</div>
 
 		<div id="ready" hidden class="nb-card overflow-hidden bg-white">
-			<div class="space-y-6 p-6">
-				<img src="/images/thank-you.gif" alt="Thanks for your support" width="200" height="200" class="mx-auto -my-2 h-40 w-40 sm:h-48 sm:w-48" />
+			<div class="space-y-4 p-4 sm:space-y-5 sm:p-6">
+				<img src="/images/thank-you.gif" alt="Thanks for your support" width="200" height="200" class="mx-auto -my-1 h-32 w-32 sm:h-44 sm:w-44" />
 
 				<!-- Countdown -->
-				<div id="timer" class="rounded-md border-[3px] border-ink bg-cream p-4 shadow-hard-sm">
-					<div class="flex items-end justify-between gap-3">
+				<div id="timer" class="rounded-md border-[3px] border-ink bg-cream p-3 shadow-hard-sm sm:p-4">
+					<div class="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
 						<p class="nb-eyebrow text-muted">Link expires in</p>
-						<p id="count" role="timer" aria-live="off" class="font-mono text-3xl font-bold leading-none text-ink">--:--</p>
+						<p id="count" role="timer" aria-live="off" class="font-mono text-3xl font-bold leading-none text-ink sm:text-4xl">--:--</p>
 					</div>
-					<div class="mt-3 h-3 overflow-hidden rounded-full border-2 border-ink bg-white" aria-hidden="true">
+					<div class="mt-3 h-3.5 overflow-hidden rounded-full border-2 border-ink bg-white" aria-hidden="true">
 						<div id="bar" class="h-full w-full origin-left bg-mint transition-[width] duration-1000 ease-linear"></div>
 					</div>
-					<p id="count-note" class="mt-2 text-sm font-medium text-muted">Refreshing this page is fine. The countdown keeps going.</p>
+					<p id="count-note" class="mt-2 text-xs font-medium leading-snug text-muted sm:text-sm">Refreshing this page is fine. The countdown keeps going.</p>
 				</div>
 
-				<a id="dl" href="#" class="nb-btn w-full !no-underline">Download JuanFi Portal (ZIP) ↓</a>
+				<a id="dl" href="#" class="nb-btn w-full !py-3.5 text-base !no-underline">Download JuanFi Portal (ZIP) ↓</a>
 
-				<div class="space-y-2">
-					<p class="font-bold text-ink">ZIP password</p>
-					<div class="flex items-center gap-2">
-						<code id="pw" class="min-w-0 flex-1 break-all rounded-md border-2 border-ink bg-cream px-3 py-2 font-mono font-bold text-ink">••••••••••••</code>
-						<button type="button" id="pw-show" class="nb-btn nb-btn-white nb-btn-sm">Show</button>
-						<button type="button" id="pw-copy" class="nb-btn nb-btn-white nb-btn-sm">Copy</button>
+				<div class="space-y-2 rounded-md border-2 border-ink bg-cream p-3 sm:p-4">
+					<p class="nb-eyebrow text-muted">ZIP password</p>
+					<div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+						<code id="pw" class="flex min-w-0 flex-1 items-center break-all rounded-md border-2 border-ink bg-white px-3 py-2.5 font-mono font-bold text-ink">••••••••••••</code>
+						<div class="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
+							<button type="button" id="pw-show" class="nb-btn nb-btn-white nb-btn-sm">Show</button>
+							<button type="button" id="pw-copy" class="nb-btn nb-btn-white nb-btn-sm">Copy</button>
+						</div>
 					</div>
 				</div>
 
@@ -59,10 +61,10 @@ const tool = getTool("/tools/juanfi-portal/");
 			<div class="border-b-[3px] border-ink bg-salmon px-6 py-3">
 				<span class="nb-tag nb-tag-dark" id="bad-tag">Link not valid</span>
 			</div>
-			<div class="space-y-4 p-6">
+			<div class="space-y-4 p-4 sm:p-6">
 				<p id="bad-title" class="text-lg font-bold text-ink">This link is not valid anymore.</p>
 				<p id="bad-text" class="font-medium text-body">It may have expired, or it was opened on another device. Donations can claim a new link from the tool page.</p>
-				<div class="flex flex-wrap items-center gap-3">
+				<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
 					<a href="/tools/juanfi-portal/" class="nb-btn !no-underline">Back to JuanFi Portal</a>
 					<a href={portal.contactPath} class="nb-btn nb-btn-white !no-underline">Contact us</a>
 				</div>

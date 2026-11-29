@@ -32,27 +32,31 @@ const FIELD =
 		data-api={portal.api}
 		data-thanks={portal.thanksPath}
 		aria-labelledby="donate-title"
-		class="nb-card m-auto w-[min(92vw,30rem)] bg-white p-0 backdrop:bg-ink/70">
-		<div class="space-y-5 p-6">
-			<div class="flex items-start justify-between gap-4">
-				<h2 id="donate-title" class="text-xl font-bold tracking-tight text-ink">Donate to download</h2>
-				<button type="button" data-close-donate class="rounded-md border-2 border-ink px-2 py-0.5 font-bold hover:bg-sun" aria-label="Close">✕</button>
+		class="nb-card m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-[30rem] overflow-y-auto overscroll-contain bg-white p-0 backdrop:bg-ink/70">
+		<div class="space-y-4 p-4 sm:space-y-5 sm:p-6">
+			<div class="flex items-start justify-between gap-3">
+				<div class="min-w-0">
+					<h2 id="donate-title" class="text-lg font-bold tracking-tight text-ink sm:text-xl">Donate to download</h2>
+					<p class="mt-1 text-sm font-medium leading-snug text-body">Any amount works. Your donation keeps new tools coming.</p>
+				</div>
+				<button type="button" data-close-donate class="grid h-10 w-10 shrink-0 place-items-center rounded-md border-2 border-ink font-bold hover:bg-sun" aria-label="Close">✕</button>
 			</div>
+
 			<div id="jf-alert" role="status" aria-live="polite" class="flex items-center gap-3 rounded-md border-2 border-ink bg-sun-soft p-3">
-				<img id="jf-spin" src="/images/walking-heart.gif" alt="" width="50" height="60" class="h-14 w-auto shrink-0" />
+				<img id="jf-spin" src="/images/walking-heart.gif" alt="" width="50" height="60" class="h-12 w-auto shrink-0 sm:h-14" />
 				<p id="jf-wait" class="min-w-0 text-sm font-bold leading-snug text-ink">Keep this window open. Checking for your donation... It can take up to a minute.</p>
 			</div>
 
-			<p class="font-medium leading-relaxed text-body">Any amount works. Your donation keeps new tools coming.</p>
-
-			<div class="space-y-2">
-				<p class="text-sm font-medium text-body">Put this code in your Ko-fi message. It helps if your Ko-fi email is different.</p>
-				<div class="flex items-center gap-2">
-					<code id="jf-code" class="rounded-md border-2 border-ink bg-cream px-3 py-1.5 font-mono text-base font-bold text-ink">JF-......</code>
-					<button type="button" id="jf-copy" class="nb-btn nb-btn-white nb-btn-sm">Copy</button>
+			<div class="rounded-md border-[3px] border-ink bg-cream p-3 shadow-hard-sm sm:p-4">
+				<p class="nb-eyebrow text-muted">Your Ko-fi code</p>
+				<div class="mt-2 flex items-stretch gap-2">
+					<code id="jf-code" class="flex min-w-0 flex-1 items-center justify-center rounded-md border-2 border-ink bg-white px-2 py-2 font-mono text-lg font-bold tracking-wider text-ink sm:text-xl">JF-......</code>
+					<button type="button" id="jf-copy" class="nb-btn nb-btn-white nb-btn-sm shrink-0">Copy</button>
 				</div>
-				<a href={siteData.social.kofi} target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn-red w-full !no-underline">Donate on Ko-fi ↗</a>
+				<p class="mt-2 text-xs font-medium leading-snug text-body sm:text-sm">Paste it in your Ko-fi message. It helps if your Ko-fi email is different.</p>
 			</div>
+
+			<a href={siteData.social.kofi} target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn-red w-full !py-3 !no-underline">Donate on Ko-fi ↗</a>
 
 			<details class="rounded-md border-2 border-ink bg-cream p-3">
 				<summary class="cursor-pointer text-sm font-bold text-ink">Forgot the code in your message?</summary>
@@ -103,7 +107,17 @@ const FIELD =
 			dlg.classList.add("nb-bump");
 		});
 		dlg.addEventListener("animationend", () => dlg.classList.remove("nb-bump"));
-		dlg.querySelector("#jf-copy")?.addEventListener("click", () => navigator.clipboard?.writeText(code));
+		const copyBtn = dlg.querySelector<HTMLElement>("#jf-copy");
+		copyBtn?.addEventListener("click", () => {
+			navigator.clipboard?.writeText(code);
+			if (!copyBtn) return;
+			copyBtn.textContent = "Copied!";
+			setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+		});
+		// Keep the page behind the window from scrolling while it is open.
+		const lock = (on: boolean) => document.documentElement.classList.toggle("overflow-hidden", on);
+		document.querySelectorAll("[data-open-donate]").forEach((b) => b.addEventListener("click", () => lock(true)));
+		dlg.addEventListener("close", () => lock(false));
 
 		const waitEl = dlg.querySelector<HTMLElement>("#jf-wait")!;
 		const alertEl = dlg.querySelector<HTMLElement>("#jf-alert")!;
