@@ -89,13 +89,6 @@ async function webhook(req, env) {
 }
 
 async function claim(req, env) {
-	// Small per-IP limit so nobody can guess emails or codes in bulk.
-	const ip = req.headers.get("CF-Connecting-IP") ?? "unknown";
-	const rlKey = `rl:${await hash(env, ip)}`;
-	const hits = Number(await env.PORTAL_KV.get(rlKey)) || 0;
-	if (hits >= 30) return json(req, env, { error: "rate", message: "Too many tries. Please wait a few minutes." }, 429);
-	await env.PORTAL_KV.put(rlKey, String(hits + 1), { expirationTtl: 600 });
-
 	let body;
 	try {
 		body = await req.json();
@@ -105,8 +98,16 @@ async function claim(req, env) {
 	const email = String(body.email ?? "").trim().toLowerCase();
 	const code = String(body.code ?? "").trim().toUpperCase();
 	let id = null;
-	if (/^\S+@\S+\.\S+$/.test(email)) id = await getJson(env, `e:${await hash(env, email)}`);
-	if (!id && /^JF-[A-Z0-9]{6}$/.test(code)) id = await getJson(env, `c:${code}`);
+	// The code is random and secret, so checking it needs no limit (the page asks every few seconds).
+	if (/^JF-[A-Z0-9]{6}$/.test(code)) id = await getJson(env, `c:${code}`);
+	if (!id && /^\S+@\S+\.\S+$/.test(email)) {
+		// Emails are guessable, so email tries are limited per IP.
+		const rlKey = `rl:${await hash(env, req.headers.get("CF-Connecting-IP") ?? "unknown")}`;
+		const hits = Number(await env.PORTAL_KV.get(rlKey)) || 0;
+		if (hits >= 10) return json(req, env, { error: "rate", message: "Too many tries. Please wait a few minutes." }, 429);
+		await env.PORTAL_KV.put(rlKey, String(hits + 1), { expirationTtl: 600 });
+		id = await getJson(env, `e:${await hash(env, email)}`);
+	}
 	if (!id) return json(req, env, { status: "pending" });
 
 	const rec = await getJson(env, `d:${id}`);
