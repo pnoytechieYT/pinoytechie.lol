@@ -33,6 +33,18 @@ export const toolGroups: ToolGroup[] = [
 			},
 		],
 	},
+	{
+		label: "Piso WiFi",
+		tools: [
+			{
+				name: "JuanFi Portal",
+				href: "/tools/juanfi-portal/",
+				description: "A portal for JuanFi piso wifi. Watch the video, then download it with a Ko-fi donation of any amount.",
+				badge: "J",
+				icon: "/juanfi-portal-logo.webp",
+			},
+		],
+	},
 ];
 
 /** The tool whose page lives at `href` (used by ToolLayout). Throws at build time if a tool page has no entry above. */

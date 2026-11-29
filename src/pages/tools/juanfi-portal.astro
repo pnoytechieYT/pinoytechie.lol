@@ -1,0 +1,127 @@
+---
+import ToolLayout from "@/layouts/ToolLayout.astro";
+import YouTubeEmbed from "@/components/YouTubeEmbed.astro";
+import { portal } from "@/data/portal";
+import { siteData } from "@/data/site";
+
+const FIELD =
+	"mt-2 w-full rounded-md border-[3px] border-ink bg-cream px-3 py-2.5 text-base font-bold text-ink shadow-hard-sm focus:outline-none focus:ring-4 focus:ring-sun";
+---
+
+<ToolLayout
+	href="/tools/juanfi-portal/"
+	title="JuanFi Portal (Piso WiFi) Download"
+	heading="JuanFi Portal"
+	description="JuanFi Portal for piso wifi. Watch the video, then download it with a Ko-fi donation of any amount."
+	lead="Watch how it works, then download it with a Ko-fi donation of any amount."
+	prose={false}>
+	<div class="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
+		<YouTubeEmbed id={portal.videoId} si={portal.videoSi} title="JuanFi Portal video" />
+
+		<aside class="nb-card space-y-4 bg-white p-5">
+			<img src="/juanfi-portal-logo.webp" alt="" width="64" height="64" class="h-16 w-16" />
+			<h2 class="text-xl font-bold tracking-tight text-ink">Get JuanFi Portal</h2>
+			<p class="font-medium leading-relaxed text-body">Donate on Ko-fi, then your download page opens with the file and its ZIP password.</p>
+			<button type="button" data-open-donate class="nb-btn w-full">Download</button>
+			<noscript><p class="text-sm font-medium text-muted">The download needs JavaScript.</p></noscript>
+		</aside>
+	</div>
+
+	<dialog
+		id="donate-modal"
+		data-api={portal.api}
+		data-thanks={portal.thanksPath}
+		aria-labelledby="donate-title"
+		class="nb-card m-auto w-[min(92vw,30rem)] bg-white p-0 backdrop:bg-ink/70">
+		<div class="space-y-5 p-6">
+			<div class="flex items-start justify-between gap-4">
+				<h2 id="donate-title" class="text-xl font-bold tracking-tight text-ink">Donate to download</h2>
+				<button type="button" data-close-donate class="rounded-md border-2 border-ink px-2 py-0.5 font-bold hover:bg-sun" aria-label="Close">✕</button>
+			</div>
+			<p class="font-medium leading-relaxed text-body">Any amount works. Your donation keeps new tools coming.</p>
+
+			<ol class="space-y-5">
+				<li class="space-y-2">
+					<p class="font-bold text-ink">1. Donate on Ko-fi</p>
+					<p class="text-sm font-medium text-body">Put this code in your Ko-fi message. It helps if your Ko-fi email is different.</p>
+					<div class="flex items-center gap-2">
+						<code id="jf-code" class="rounded-md border-2 border-ink bg-cream px-3 py-1.5 font-mono text-base font-bold text-ink">JF-......</code>
+						<button type="button" id="jf-copy" class="nb-btn nb-btn-white nb-btn-sm">Copy</button>
+					</div>
+					<a href={siteData.social.kofi} target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn-red w-full !no-underline">Donate on Ko-fi ↗</a>
+				</li>
+				<li class="space-y-2">
+					<p class="font-bold text-ink">2. Confirm your donation</p>
+					<label for="jf-email" class="block text-sm font-bold text-ink">Email you used on Ko-fi</label>
+					<input id="jf-email" type="email" autocomplete="email" placeholder="you@example.com" class={FIELD} />
+					<button type="button" id="jf-claim" class="nb-btn w-full">I've donated, open my download</button>
+					<p id="jf-status" role="status" aria-live="polite" class="min-h-6 text-sm font-bold text-flame-dark"></p>
+					<p class="text-xs font-medium text-muted">Your email is only used to match your donation. We keep a scrambled version, not the email itself.</p>
+				</li>
+			</ol>
+		</div>
+	</dialog>
+</ToolLayout>
+
+<script>
+	const dlg = document.querySelector<HTMLDialogElement>("#donate-modal");
+	if (dlg) {
+		const api = dlg.dataset.api ?? "";
+		const thanks = dlg.dataset.thanks ?? "/";
+		const codeEl = dlg.querySelector<HTMLElement>("#jf-code")!;
+		const emailEl = dlg.querySelector<HTMLInputElement>("#jf-email")!;
+		const claimBtn = dlg.querySelector<HTMLButtonElement>("#jf-claim")!;
+		const statusEl = dlg.querySelector<HTMLElement>("#jf-status")!;
+
+		// A short code the visitor can paste into the Ko-fi message. Kept for the tab session.
+		let code = "";
+		try { code = sessionStorage.getItem("jf-code") ?? ""; } catch {}
+		if (!code) {
+			const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+			const r = crypto.getRandomValues(new Uint8Array(6));
+			code = "JF-" + Array.from(r, (n) => abc[n % abc.length]).join("");
+			try { sessionStorage.setItem("jf-code", code); } catch {}
+		}
+		codeEl.textContent = code;
+
+		document.querySelectorAll("[data-open-donate]").forEach((b) => b.addEventListener("click", () => dlg.showModal()));
+		dlg.querySelector("[data-close-donate]")?.addEventListener("click", () => dlg.close());
+		dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+		dlg.querySelector("#jf-copy")?.addEventListener("click", () => navigator.clipboard?.writeText(code));
+
+		const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+		claimBtn.addEventListener("click", async () => {
+			const email = emailEl.value.trim();
+			if (!/^\S+@\S+\.\S+$/.test(email)) { statusEl.textContent = "Enter the email you used on Ko-fi."; emailEl.focus(); return; }
+			claimBtn.disabled = true;
+			try {
+				// Ko-fi tells our server about a donation a few seconds after it completes, so ask again for up to a minute.
+				for (let i = 0; i < 15; i++) {
+					statusEl.textContent = i === 0 ? "Checking your donation..." : "Waiting for Ko-fi to confirm... it can take a minute.";
+					const res = await fetch(`${api}/api/claim`, {
+						method: "POST",
+						credentials: "include",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({ email, code }),
+					});
+					const data = await res.json().catch(() => ({}));
+					if (res.ok && data.status === "ready") {
+						// The token goes in the #hash: it is never sent to a server or in a referrer.
+						location.href = `${thanks}#t=${encodeURIComponent(data.token)}`;
+						return;
+					}
+					if (!res.ok && data.error !== "pending") {
+						statusEl.textContent = data.message ?? "Something went wrong. Please try again.";
+						return;
+					}
+					await wait(4000);
+				}
+				statusEl.textContent = "We haven't seen your donation yet. Check the email, wait a minute, and try again.";
+			} catch {
+				statusEl.textContent = "Could not reach the server. Please try again.";
+			} finally {
+				claimBtn.disabled = false;
+			}
+		});
+	}
+</script>

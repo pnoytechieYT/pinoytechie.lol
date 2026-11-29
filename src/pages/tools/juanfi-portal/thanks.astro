@@ -1,0 +1,70 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import { portal } from "@/data/portal";
+---
+
+<PageLayout
+	title="Thank you (JuanFi Portal)"
+	heading="Thank you!"
+	description="Your JuanFi Portal download."
+	path="/tools/juanfi-portal/thanks/"
+	noindex
+	prose={false}>
+	<div id="thanks" data-api={portal.api} class="mx-auto max-w-xl">
+		<div id="loading" class="nb-card bg-white p-6 font-bold text-ink">Checking your link...</div>
+
+		<div id="ready" hidden class="nb-card space-y-5 bg-white p-6">
+			<img src="/juanfi-portal-logo.webp" alt="" width="64" height="64" class="h-16 w-16" />
+			<p class="text-lg font-bold text-ink">Salamat for supporting Pinoy Techie!</p>
+			<a id="dl" href="#" class="nb-btn w-full !no-underline">Download JuanFi Portal (ZIP)</a>
+			<div class="space-y-2">
+				<p class="font-bold text-ink">ZIP password</p>
+				<div class="flex items-center gap-2">
+					<code id="pw" class="min-w-0 flex-1 break-all rounded-md border-2 border-ink bg-cream px-3 py-2 font-mono font-bold text-ink">••••••••••••</code>
+					<button type="button" id="pw-show" class="nb-btn nb-btn-white nb-btn-sm">Show</button>
+					<button type="button" id="pw-copy" class="nb-btn nb-btn-white nb-btn-sm">Copy</button>
+				</div>
+			</div>
+			<p class="text-sm font-medium text-muted">This page works on this device only and expires <span id="exp">soon</span>. Please don't share the file or the password.</p>
+		</div>
+
+		<div id="bad" hidden class="nb-card space-y-4 bg-white p-6">
+			<p class="font-bold text-ink">This link is not valid anymore.</p>
+			<p class="font-medium text-body">It may have expired, or it was opened on another device. Donations can claim a new link from the tool page.</p>
+			<a href="/tools/juanfi-portal/" class="nb-btn">Back to JuanFi Portal</a>
+		</div>
+	</div>
+</PageLayout>
+
+<script>
+	const root = document.querySelector<HTMLElement>("#thanks")!;
+	const api = root.dataset.api ?? "";
+	const show = (id: string) => {
+		for (const k of ["loading", "ready", "bad"]) root.querySelector<HTMLElement>(`#${k}`)!.hidden = k !== id;
+	};
+	const token = new URLSearchParams(location.hash.slice(1)).get("t");
+	// Remove the token from the address bar and history right away.
+	history.replaceState(null, "", location.pathname);
+
+	(async () => {
+		if (!token) return show("bad");
+		try {
+			const res = await fetch(`${api}/api/session?token=${encodeURIComponent(token)}`, { credentials: "include", cache: "no-store" });
+			if (!res.ok) return show("bad");
+			const data = await res.json();
+			const pw = root.querySelector<HTMLElement>("#pw")!;
+			let shown = false;
+			root.querySelector<HTMLAnchorElement>("#dl")!.href = `${api}/api/download?token=${encodeURIComponent(token)}`;
+			root.querySelector<HTMLElement>("#exp")!.textContent = `at ${new Date(data.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+			root.querySelector("#pw-show")!.addEventListener("click", (e) => {
+				shown = !shown;
+				pw.textContent = shown ? data.password : "••••••••••••";
+				(e.currentTarget as HTMLElement).textContent = shown ? "Hide" : "Show";
+			});
+			root.querySelector("#pw-copy")!.addEventListener("click", () => navigator.clipboard?.writeText(data.password));
+			show("ready");
+		} catch {
+			show("bad");
+		}
+	})();
+</script>
