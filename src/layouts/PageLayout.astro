@@ -15,13 +15,20 @@ interface Props {
 	/** false = no prose wrapper, page supplies its own markup */
 	prose?: boolean;
 	schema?: Record<string, unknown>[];
+	/** pages between Home and this page in the breadcrumb, e.g. [{ name: "Tools", href: "/tools/" }] */
+	parents?: { name: string; href: string }[];
+	/** short name for this page in the breadcrumb (defaults to the heading) */
+	crumbName?: string;
+	/** small logo shown inside the current-page breadcrumb box, like a guide category */
+	icon?: string;
 }
 
-const { title, heading, description, lead, path, type = "WebPage", dateModified, noindex, prose = true, schema = [] } = Astro.props;
+const { title, heading, description, lead, path, type = "WebPage", dateModified, noindex, prose = true, schema = [], parents = [], crumbName, icon } = Astro.props;
 
 const crumbs = [
 	{ name: "Home", href: "/" },
-	{ name: heading ?? title, href: path },
+	...parents,
+	{ name: crumbName ?? heading ?? title, href: path, icon },
 ];
 ---
 

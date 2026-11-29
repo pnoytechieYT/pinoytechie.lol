@@ -1,0 +1,32 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import { toolGroups } from "@/data/tools";
+import ToolCard from "@/components/ToolCard.astro";
+---
+
+<PageLayout
+	title="Free Philippine Money Tools (Savings Calculator)"
+	heading="Tools"
+	description="Free tools from Pinoy Techie for banks and e-wallets in the Philippines, starting with a savings calculator that shows interest after the 20% tax."
+	lead="Free tools that go with our guides. Every number shows where it comes from."
+	path="/tools/"
+	prose={false}>
+	<div class="space-y-12">
+		{
+			toolGroups.map((group) => (
+				<section aria-labelledby={`group-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
+					<h2 id={`group-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} class="font-mono text-sm font-bold uppercase tracking-widest text-ink">
+						{group.label}
+					</h2>
+					<ul class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+						{group.tools.map((tool) => (
+							<li>
+								<ToolCard tool={tool} />
+							</li>
+						))}
+					</ul>
+				</section>
+			))
+		}
+	</div>
+</PageLayout>

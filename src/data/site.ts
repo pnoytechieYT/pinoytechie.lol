@@ -63,7 +63,8 @@ export const siteData = {
 		// "dropdown" = hover/focus menu listing every category with inNav: true (src/data/categories.ts).
 		// Clicking the label itself goes to href (the Guide section).
 		{ label: "Guide", href: "/blog/", dropdown: "categories" },
-		{ label: "Calculator", href: "/tools/savings-interest-calculator/" },
+		// "dropdown" = hover/focus menu of the tool groups in src/data/tools.ts. Clicking the label goes to /tools/.
+		{ label: "Tools", href: "/tools/", dropdown: "tools" },
 		{ label: "Videos", href: "/videos/" },
 		{ label: "Shorts", href: "/shorts/" },
 		// { label: "About", href: "/about/" },
@@ -84,6 +85,7 @@ export const siteData = {
 			{ label: "Guides", href: "/blog/" },
 			{ label: "Videos", href: "/videos/" },
 			{ label: "Shorts", href: "/shorts/" },
+			{ label: "Tools", href: "/tools/" },
 			{
 				label: "Savings calculator",
 				href: "/tools/savings-interest-calculator/",
@@ -107,6 +109,7 @@ export const siteData = {
 	social: {
 		youtube: "https://www.youtube.com/@pinoy.techie",
 		email: "contact@pinoytechie.lol", // e.g. "hello@pinoytechie.lol"
+		kofi: "https://ko-fi.com/donatepinoytechie", // donation link in the footer (animated sticker: public/kofi.webp)
 	},
 
 	// Home page video block wording. The video itself is the first `featured: true`

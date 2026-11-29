@@ -1,6 +1,7 @@
 ---
 import { siteData } from "@/data/site";
 import { getCategoryGroups } from "@/lib/posts";
+import { toolGroups } from "@/data/tools";
 
 interface Props {
 	activeNav?: string;
@@ -25,6 +26,8 @@ interface NavItem {
 	groups?: NavGroup[];
 }
 
+// A nav item with a "dropdown" key opens a menu of labelled groups:
+//   "categories" = the guide topics, "tools" = the tools (src/data/tools.ts).
 // The "Guide" item gets a dropdown with labelled groups (Banks & E-Wallets, Internet Providers).
 // Each entry is a category with inNav: true (src/data/categories.ts). Empty categories stay hidden until their first post.
 const groups: NavGroup[] = getCategoryGroups({ onlyNav: true }).map((g) => ({
@@ -37,11 +40,15 @@ const groups: NavGroup[] = getCategoryGroups({ onlyNav: true }).map((g) => ({
 		badge: c.badge ?? c.name.charAt(0),
 	})),
 }));
-const nav: NavItem[] = siteData.nav.map((item) => ({
-	label: item.label,
-	href: item.href,
-	groups: "dropdown" in item && groups.length ? groups : undefined,
+const toolNavGroups: NavGroup[] = toolGroups.map((g) => ({
+	label: g.label,
+	items: g.tools.map((t) => ({ label: t.name, full: t.name, href: t.href, icon: t.icon, badge: t.badge })),
 }));
+const dropdowns: Record<string, NavGroup[]> = { categories: groups, tools: toolNavGroups };
+const nav: NavItem[] = siteData.nav.map((item) => {
+	const menu = "dropdown" in item ? dropdowns[item.dropdown] : undefined;
+	return { label: item.label, href: item.href, groups: menu?.length ? menu : undefined };
+});
 
 const path = Astro.url.pathname;
 const isActive = (href: string) => (activeNav ? href === activeNav : href === "/" ? path === "/" : path.startsWith(href));

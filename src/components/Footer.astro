@@ -1,5 +1,6 @@
 ---
 import { siteData } from "@/data/site";
+import KofiButton from "@/components/KofiButton.astro";
 
 const { social, footer } = siteData;
 const year = new Date().getFullYear();
@@ -42,6 +43,7 @@ const groups = [
 						</a>
 					)
 				}
+				<KofiButton variant="dark" />
 			</div>
 		</div>
 
@@ -66,14 +68,8 @@ const groups = [
 	</div>
 
 	<div class="border-t-2 border-dashed border-stone-600">
-		<div class="mx-auto max-w-6xl space-y-3 px-4 py-6 text-xs leading-relaxed text-stone-300 md:px-6">
-			<p>
-				<strong class="font-mono uppercase tracking-wider text-sun">Disclaimer:</strong>
-				{siteData.name} is an independent website. The banks, e-wallets and internet providers covered here (such as MariBank, GCash, Maya, Globe, Smart and DITO) and their names and logos are trademarks of their owners. This site is not
-				affiliated with or endorsed by any of them or their parent companies. Rates, rewards, plans and terms can change, so confirm them in the official app or website.
-				Nothing here is financial advice. See our <a href="/disclosure/" class="underline hover:text-sun">referral disclosure</a>.
-			</p>
-			<p class="font-mono">© {year} {siteData.name}. All rights reserved.</p>
+		<div class="mx-auto flex max-w-6xl flex-col items-start gap-5 px-4 py-6 md:flex-row md:items-center md:justify-between md:px-6">
+			<p class="font-mono text-xs leading-relaxed text-stone-300 md:text-right">© {year} {siteData.name}. All rights reserved.</p>
 		</div>
 	</div>
 </footer>

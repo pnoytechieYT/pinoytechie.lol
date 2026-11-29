@@ -1,0 +1,24 @@
+---
+/**
+ * Wrapper for every page in /tools/. Give it the tool's `href` from src/data/tools.ts and it fills in
+ * the path, the "Home / Tools / <name>" breadcrumb and the icon by itself, so a new tool page only needs
+ * its own title, description and content:
+ *
+ *   <ToolLayout href="/tools/my-tool/" title="..." description="..." lead="...">...</ToolLayout>
+ */
+import PageLayout from "@/layouts/PageLayout.astro";
+import { getTool } from "@/data/tools";
+
+type PageProps = Parameters<typeof PageLayout>[0];
+interface Props extends Omit<PageProps, "path" | "parents" | "crumbName" | "icon"> {
+	/** the tool's link, exactly as written in src/data/tools.ts */
+	href: string;
+}
+
+const { href, ...rest } = Astro.props;
+const tool = getTool(href);
+---
+
+<PageLayout {...rest} path={tool.href} parents={[{ name: "Tools", href: "/tools/" }]} crumbName={tool.name} icon={tool.icon}>
+	<slot />
+</PageLayout>

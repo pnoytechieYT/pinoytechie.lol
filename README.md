@@ -19,9 +19,14 @@ Posts are organised in one folder per guide topic:
 
 ```
 src/posts/
-  maribank/   MariBank guides
-  gcash/      GCash guides
-  maya/       Maya guides
+  maribank/                  MariBank guides
+  gcash/                     GCash guides
+  maya/                      Maya guides
+  more-banks-ewallets/       Tonik, GoTyme and other banks / e-wallets
+  globe-tm/                  Globe / TM guides
+  smart-tnt-sun/             Smart / TNT / Sun guides
+  dito/                      DITO guides
+  more-internet-providers/   PLDT, Converge and other providers
 ```
 
 Create `src/posts/<topic>/my-new-post.md`. The **folder name is the category** (it must match a `slug` in `src/data/categories.ts`), so `category:` in the frontmatter is optional. The **file name becomes the URL** (`/blog/my-new-post/`), so it never changes when you move a post between folders. File names must be unique across all folders; the build stops with a clear message if two match.
@@ -59,24 +64,24 @@ GitHub pauses scheduled workflows in a public repo after 60 days with no commits
 
 | What | File |
 | --- | --- |
-| Site name, nav, referral code and reward, FAQ, social links | `src/data/site.ts` |
+| Site name, nav, referral code and reward, FAQ, social links (YouTube, email, Ko-fi) | `src/data/site.ts` |
 | Videos (add, feature, categorize) | `src/data/videos.ts` |
 | Markdown plugins (callouts, tables, anchors, code blocks) | `src/plugins/markdown.mjs`, config in `astro.config.mjs` |
 | Colors and article typography | `src/styles/global.css` |
 | Page `<head>`, Open Graph, JSON-LD | `src/components/Seo.astro`, `src/lib/seo.ts` |
 | Post loading, folders and scheduling logic | `src/lib/posts.ts` |
-| Guide topics (MariBank, GCash, Maya) | `src/data/categories.ts` |
+| Guide topics (one per folder in `src/posts/`) | `src/data/categories.ts` |
 | Home page sections | `src/components/sections/` |
-| Pages | `src/pages/` (about, contact, videos, disclosure, privacy-policy, terms, blog) |
+| Pages | `src/pages/` (about, contact, videos, shorts, search, disclosure, privacy-policy, terms, blog, tools) |
 | Logo and icons | `public/logo*.png`, `public/icon-*.png`, `public/favicon.ico`, `public/og-default.png` |
+| Tools section (nav dropdown "Tools" and the /tools/ page, grouped like the guides) | `src/data/tools.ts`: one entry per tool (name, link, description, optional icon in `public/`), the page itself goes in `src/pages/tools/` and is wrapped in `<ToolLayout href="...">` (`src/layouts/ToolLayout.astro`), which adds the breadcrumb and icon by itself |
+| Ko-fi button (footer, About, Contact) | `src/components/KofiButton.astro`, link in `social.kofi`, animated sticker `public/kofi.webp` |
 
 ## Routine updates
 
 - New MariBank promo terms: edit the `referral` block in `src/data/site.ts` and bump `referral.updated`.
 - New Maya promo terms or username: edit the `mayaReferral` block in `src/data/site.ts` and bump `mayaReferral.updated` (the Maya guides and sidebar read from it; the reward amount is also written in the text of `src/posts/maya/maya-referral-code-guide-50-reward.md`).
-- Category logos: drop `gcash-logo.png` / `maya-logo.png` into `public/`, then uncomment the `logo:` line for that category in `src/data/categories.ts` (a letter badge shows until then).
 - Add your contact email: set `social.email` in `src/data/site.ts` (it appears on Contact, About, Privacy and in schema).
-- More videos: add entries to `videos` in `src/data/site.ts`.
 - Legal pages changed: bump `legalUpdated` in `src/data/site.ts`.
 
 ## Markdown features in posts
@@ -105,9 +110,3 @@ Leftover `[citation:7]` tags pasted from AI tools are removed automatically.
 Edit `src/data/videos.ts`. Set `featured: true` to pin a video at the top of `/videos/`
 (the first featured video is also the one on the home page). Give videos a `category`
 and filter buttons appear on `/videos/` automatically.
-
-## Theme (light / dark / system) and glass style
-
-- The header switch has three modes: System (default, follows the device), Light and Dark. The choice is saved in `localStorage` (`theme`) and applied before first paint by the inline script in `src/components/Seo.astro`.
-- Colors are tokens in `src/styles/global.css` (`:root` for light, `.dark` for dark): `text-ink`, `text-body`, `text-muted`, `border-line`, `bg-soft`, `bg-tint`, `text-accent`, `bg-btn`. Use these instead of `text-slate-*` / `bg-white` so both themes keep working.
-- Glass surfaces: `glass` (cards, bands), `glass-strong` (forms), `glass-dark` (dark panels), `glass-bar` (header). The colored glow they blur is `--page-glow`. Blur turns off automatically when the visitor asks for reduced transparency.

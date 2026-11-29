@@ -1,6 +1,7 @@
 ---
 import PageLayout from "@/layouts/PageLayout.astro";
 import { siteData } from "@/data/site";
+import KofiButton from "@/components/KofiButton.astro";
 
 const { social, name } = siteData;
 ---
@@ -48,6 +49,18 @@ const { social, name } = siteData;
 					<li>You want a guide topic covered.</li>
 				</ul>
 			</div>
+
+			{
+				social.kofi && (
+					<div class="nb-card bg-white p-6">
+						<h2 class="text-2xl font-bold tracking-tight text-ink">Support Pinoy Techie</h2>
+						<p class="mt-3 font-medium leading-relaxed text-body">
+							Everything here is free. If a video, guide or tool helped you, you can buy us a coffee on Ko-fi. It is optional.
+						</p>
+						<KofiButton class="mt-4" />
+					</div>
+				)
+			}
 		</div>
 
 		<aside class="lg:col-span-5">
