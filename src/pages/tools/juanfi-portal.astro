@@ -38,6 +38,11 @@ const FIELD =
 				<h2 id="donate-title" class="text-xl font-bold tracking-tight text-ink">Donate to download</h2>
 				<button type="button" data-close-donate class="rounded-md border-2 border-ink px-2 py-0.5 font-bold hover:bg-sun" aria-label="Close">✕</button>
 			</div>
+			<div id="jf-alert" role="status" aria-live="polite" class="flex items-center gap-3 rounded-md border-2 border-ink bg-sun-soft p-3">
+				<img id="jf-spin" src="/images/walking-heart.gif" alt="" width="50" height="60" class="h-14 w-auto shrink-0" />
+				<p id="jf-wait" class="min-w-0 text-sm font-bold leading-snug text-ink">Keep this window open. Checking for your donation... It can take up to a minute.</p>
+			</div>
+
 			<p class="font-medium leading-relaxed text-body">Any amount works. Your donation keeps new tools coming.</p>
 
 			<div class="space-y-2">
@@ -47,15 +52,6 @@ const FIELD =
 					<button type="button" id="jf-copy" class="nb-btn nb-btn-white nb-btn-sm">Copy</button>
 				</div>
 				<a href={siteData.social.kofi} target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn-red w-full !no-underline">Donate on Ko-fi ↗</a>
-			</div>
-
-			<div id="jf-alert" role="status" aria-live="polite" class="flex gap-3 rounded-md border-2 border-ink bg-sun-soft p-3">
-				<span id="jf-spin" aria-hidden="true" class="mt-0.5 block h-5 w-5 shrink-0 animate-spin rounded-full border-[3px] border-ink border-t-transparent"></span>
-				<div class="min-w-0 space-y-1 text-sm">
-					<p class="font-bold text-ink">Keep this window open.</p>
-					<p class="font-medium text-body">Your download opens by itself once your donation arrives. It can take up to a minute.</p>
-					<p id="jf-wait" class="font-bold text-ink">Checking for your donation...</p>
-				</div>
 			</div>
 
 			<details class="rounded-md border-2 border-ink bg-cream p-3">
@@ -112,6 +108,7 @@ const FIELD =
 		const waitEl = dlg.querySelector<HTMLElement>("#jf-wait")!;
 		const alertEl = dlg.querySelector<HTMLElement>("#jf-alert")!;
 		const spinEl = dlg.querySelector<HTMLElement>("#jf-spin")!;
+		const WAITING = "Keep this window open. Checking for your donation... It can take up to a minute.";
 		const TONES = ["bg-sun-soft", "bg-mint", "bg-salmon"];
 		// One alert for the whole wait: a spinner while checking, then green (found), red (problem) or plain (gave up).
 		const setWait = (text: string, state: "waiting" | "ok" | "error" | "idle" = "waiting") => {
@@ -148,7 +145,7 @@ const FIELD =
 				if (sessionStorage.getItem("jf-token")) { location.href = thanks; return; }
 			} catch {}
 			const end = Date.now() + 10 * 60 * 1000;
-			setWait("Checking for your donation...");
+			setWait(WAITING);
 			const tick = async () => {
 				if (!dlg.open) return;
 				try {
