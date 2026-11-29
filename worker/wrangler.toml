@@ -11,10 +11,14 @@ FILE_NAME = "clayvibe-portal-juanfi.zip"
 # Used only if no R2 bucket is bound below. Prefer R2 (or a private repo + FILE_AUTH).
 FILE_URL = "https://drive.usercontent.google.com/download?id=1zBNn1c5c8P69Qux4WM_oaVojZAx0qjxX&export=download&confirm=t"
 
-[[kv_namespaces]]
-binding = "PORTAL_KV"
-id = "afb29572350244e8b1ba4e5ecf7d48ef"
-
 # [[r2_buckets]]
 # binding = "FILES"
 # bucket_name = "juanfi-portal"
+
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "Store"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Store"]

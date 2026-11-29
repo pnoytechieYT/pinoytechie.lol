@@ -6,8 +6,41 @@
  *   GET  /api/session    token + cookie -> ZIP password and expiry
  *   GET  /api/download   token + cookie -> streams the ZIP (the real file URL never reaches the browser)
  *
- * Secrets (wrangler secret put): KOFI_TOKEN, ZIP_PASSWORD, HASH_SALT, optional FILE_AUTH.
+ * Storage: one Durable Object ("STORE"). Secrets (wrangler secret put): KOFI_TOKEN, ZIP_PASSWORD, HASH_SALT, optional FILE_AUTH.
  */
+import { DurableObject } from "cloudflare:workers";
+
+/**
+ * Storage. Cloudflare KV is "eventually consistent": a key that was read as "not found" stays "not found" in that
+ * location for 60 seconds or more, even after it is written. Our page asks about the donation every few seconds, so KV
+ * would hide a fresh donation. A Durable Object (one small SQLite table) is read-after-write consistent, so a donation is
+ * visible the moment Ko-fi's notice has been saved.
+ */
+export class Store extends DurableObject {
+	constructor(ctx, env) {
+		super(ctx, env);
+		this.sql = ctx.storage.sql;
+		this.sql.exec("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL, exp INTEGER NOT NULL)");
+	}
+	get(key) {
+		const rows = this.sql.exec("SELECT v FROM kv WHERE k = ? AND exp > ?", key, Date.now()).toArray();
+		return rows.length ? rows[0].v : null;
+	}
+	put(key, value, ttlSeconds) {
+		const now = Date.now();
+		this.sql.exec("INSERT OR REPLACE INTO kv (k, v, exp) VALUES (?, ?, ?)", key, value, now + ttlSeconds * 1000);
+		this.sql.exec("DELETE FROM kv WHERE exp <= ?", now);
+	}
+	delete(key) {
+		this.sql.exec("DELETE FROM kv WHERE k = ?", key);
+	}
+}
+/** Same shape as a KV namespace, so the code below reads the same. */
+const store = (env) => {
+	const s = env.STORE.get(env.STORE.idFromName("main"));
+	return { get: (k) => s.get(k), put: (k, v, o) => s.put(k, v, o?.expirationTtl ?? 86400), delete: (k) => s.delete(k) };
+};
+
 const TOKEN_TTL = 30 * 60; // seconds a download link lives
 const DONATION_TTL = 24 * 60 * 60; // seconds a donation can be claimed
 const MAX_CLAIMS = 3; // new links per donation
@@ -29,10 +62,10 @@ async function safeEqual(a, b) {
 }
 
 const getJson = async (env, key) => {
-	const raw = await env.PORTAL_KV.get(key);
+	const raw = await store(env).get(key);
 	return raw ? JSON.parse(raw) : null;
 };
-const putJson = (env, key, value, ttl) => env.PORTAL_KV.put(key, JSON.stringify(value), { expirationTtl: Math.max(60, Math.ceil(ttl)) });
+const putJson = (env, key, value, ttl) => store(env).put(key, JSON.stringify(value), { expirationTtl: Math.max(60, Math.ceil(ttl)) });
 
 function cors(req, env) {
 	const h = { Vary: "Origin" };
@@ -41,6 +74,7 @@ function cors(req, env) {
 		h["Access-Control-Allow-Credentials"] = "true";
 		h["Access-Control-Allow-Headers"] = "Content-Type";
 		h["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
+		h["Access-Control-Max-Age"] = "86400"; // the browser asks permission once a day, not before every poll
 	}
 	return h;
 }
@@ -72,19 +106,26 @@ async function webhook(req, env) {
 	} catch {
 		return new Response("bad request", { status: 400 });
 	}
-	if (!(await safeEqual(data.verification_token, env.KOFI_TOKEN))) return new Response("unauthorized", { status: 401 });
+	if (!(await safeEqual(data.verification_token, env.KOFI_TOKEN))) {
+		console.log("kofi webhook: wrong verification token");
+		return new Response("unauthorized", { status: 401 });
+	}
 
 	// Ko-fi retries until it gets a 200, so every valid call below ends in 200, and repeats are ignored.
 	const id = data.message_id;
 	if (!id || data.type === "Subscription" && !data.is_first_subscription_payment) return new Response("ok");
-	if (await env.PORTAL_KV.get(`seen:${id}`)) return new Response("ok");
-	await env.PORTAL_KV.put(`seen:${id}`, "1", { expirationTtl: DONATION_TTL });
+	if (await store(env).get(`seen:${id}`)) {
+		console.log(`kofi webhook: message_id ${id} already seen, ignored`);
+		return new Response("ok");
+	}
+	await store(env).put(`seen:${id}`, "1", { expirationTtl: DONATION_TTL });
 
 	const record = { claims: 0, ts: Date.now() };
 	await putJson(env, `d:${id}`, record, DONATION_TTL);
 	if (data.email) await putJson(env, `e:${await hash(env, String(data.email).trim().toLowerCase())}`, id, DONATION_TTL);
 	const code = String(data.message ?? "").toUpperCase().match(/JF-[A-Z0-9]{6}/)?.[0];
 	if (code) await putJson(env, `c:${code}`, id, DONATION_TTL);
+	console.log(`kofi webhook: saved ${id}, type ${data.type}, code in message: ${code ?? "none"}, email: ${data.email ? "yes" : "no"}`);
 	return new Response("ok");
 }
 
@@ -103,19 +144,20 @@ async function claim(req, env) {
 	if (!id && /^\S+@\S+\.\S+$/.test(email)) {
 		// Emails are guessable, so email tries are limited per IP.
 		const rlKey = `rl:${await hash(env, req.headers.get("CF-Connecting-IP") ?? "unknown")}`;
-		const hits = Number(await env.PORTAL_KV.get(rlKey)) || 0;
+		const hits = Number(await store(env).get(rlKey)) || 0;
 		if (hits >= 10) return json(req, env, { error: "rate", message: "Too many tries. Please wait a few minutes." }, 429);
-		await env.PORTAL_KV.put(rlKey, String(hits + 1), { expirationTtl: 600 });
+		await store(env).put(rlKey, String(hits + 1), { expirationTtl: 600 });
 		id = await getJson(env, `e:${await hash(env, email)}`);
 	}
 	if (!id) return json(req, env, { status: "pending" });
+	console.log(`claim: donation ${id} found`);
 
 	const rec = await getJson(env, `d:${id}`);
 	if (!rec) return json(req, env, { status: "pending" });
 	if (rec.claims >= MAX_CLAIMS) return json(req, env, { error: "used", message: "This donation already got its download links." }, 403);
 
 	// A new link replaces the previous one for the same donation.
-	if (rec.lastToken) await env.PORTAL_KV.delete(`t:${rec.lastToken}`);
+	if (rec.lastToken) await store(env).delete(`t:${rec.lastToken}`);
 	const token = rand();
 	const bind = rand();
 	const exp = Date.now() + TOKEN_TTL * 1000;

@@ -6,7 +6,6 @@ Small Cloudflare Worker behind the donate-to-download flow on `/tools/juanfi-por
 ```bash
 cd worker
 npx wrangler login
-npx wrangler kv namespace create PORTAL_KV     # paste the id into wrangler.toml
 npx wrangler secret put KOFI_TOKEN             # Ko-fi > Settings > API > Verification token
 npx wrangler secret put ZIP_PASSWORD           # the password of your ZIP
 npx wrangler secret put HASH_SALT              # any long random text
