@@ -43,7 +43,7 @@ const store = (env) => {
 
 const TOKEN_TTL = 30 * 60; // seconds a download link lives
 const DONATION_TTL = 24 * 60 * 60; // seconds a donation can be claimed
-const MAX_CLAIMS = 3; // new links per donation
+const MAX_CLAIMS = 5; // new links per donation
 const MAX_DOWNLOADS = 2; // downloads per link
 const COOKIE = "__Host-jf_bind";
 const enc = new TextEncoder();
