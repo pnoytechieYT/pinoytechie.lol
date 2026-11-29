@@ -5,6 +5,11 @@
  * its own title, description and content:
  *
  *   <ToolLayout href="/tools/my-tool/" title="..." description="..." lead="...">...</ToolLayout>
+ *
+ * A page that belongs to a tool (like its thank-you page) passes `subPage` too and gets
+ * "Home / Tools / <icon> <Tool> / <Sub page>", with the tool crumb linking back to the tool:
+ *
+ *   <ToolLayout href="/tools/my-tool/" subPage={{ name: "Thank you", path: "/tools/my-tool/thanks/" }} ...>
  */
 import PageLayout from "@/layouts/PageLayout.astro";
 import { getTool } from "@/data/tools";
@@ -13,12 +18,21 @@ type PageProps = Parameters<typeof PageLayout>[0];
 interface Props extends Omit<PageProps, "path" | "parents" | "crumbName" | "icon"> {
 	/** the tool's link, exactly as written in src/data/tools.ts */
 	href: string;
+	/** set for a page inside a tool: its breadcrumb name and its own path */
+	subPage?: { name: string; path: string };
 }
 
-const { href, ...rest } = Astro.props;
+const { href, subPage, ...rest } = Astro.props;
 const tool = getTool(href);
+const toolsCrumb = { name: "Tools", href: "/tools/" };
+const toolCrumb = { name: tool.name, href: tool.href, icon: tool.icon };
+
+// Tool page: "Home / Tools / [icon] Tool". Page inside a tool: "Home / Tools / [icon] Tool / Sub page".
+const crumbs = subPage
+	? { path: subPage.path, parents: [toolsCrumb, toolCrumb], crumbName: subPage.name }
+	: { path: tool.href, parents: [toolsCrumb], crumbName: tool.name, icon: tool.icon };
 ---
 
-<PageLayout {...rest} path={tool.href} parents={[{ name: "Tools", href: "/tools/" }]} crumbName={tool.name} icon={tool.icon}>
+<PageLayout {...rest} {...crumbs}>
 	<slot />
 </PageLayout>

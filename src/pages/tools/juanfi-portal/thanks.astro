@@ -1,19 +1,15 @@
 ---
-import PageLayout from "@/layouts/PageLayout.astro";
+import ToolLayout from "@/layouts/ToolLayout.astro";
 import { portal } from "@/data/portal";
-import { getTool } from "@/data/tools";
-
-const tool = getTool("/tools/juanfi-portal/");
 ---
 
-<PageLayout
+<ToolLayout
+	href="/tools/juanfi-portal/"
+	subPage={{ name: "Donation received", path: portal.thanksPath }}
 	title="Thank you (JuanFi Portal)"
 	heading="Thank you!"
 	description="Your JuanFi Portal download."
 	lead="This page works on this device only. Please don't share the file or the password."
-	parents={[{ name: tool.name, href: tool.href, icon: tool.icon }]}
-	crumbName="Donation received"
-	path="/tools/juanfi-portal/thanks/"
 	noindex
 	prose={false}>
 	<div id="thanks" data-api={portal.api} data-contact={portal.contactPath} class="mx-auto max-w-xl">
@@ -71,7 +67,7 @@ const tool = getTool("/tools/juanfi-portal/");
 			</div>
 		</div>
 	</div>
-</PageLayout>
+</ToolLayout>
 
 <script>
 	const root = document.querySelector<HTMLElement>("#thanks")!;
