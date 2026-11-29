@@ -7,9 +7,9 @@ routes = [{ pattern = "api.pinoytechie.lol", custom_domain = true }]
 
 [vars]
 ALLOWED_ORIGIN = "https://pinoytechie.lol"
-FILE_NAME = "clayvibe-portal-juanfi.zip"
+FILE_NAME = "3juanfi-portals-by-pinoy-techie.zip"
 # Used only if no R2 bucket is bound below. Prefer R2 (or a private repo + FILE_AUTH).
-FILE_URL = "https://drive.usercontent.google.com/download?id=1zBNn1c5c8P69Qux4WM_oaVojZAx0qjxX&export=download&confirm=t"
+FILE_URL = "https://drive.usercontent.google.com/download?id=19lshaSFjYvYDLThs2VKrlMX8-oRvGpxx&export=download&confirm=t"
 
 # [[r2_buckets]]
 # binding = "FILES"
