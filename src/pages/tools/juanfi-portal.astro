@@ -40,22 +40,23 @@ const FIELD =
 			</div>
 			<p class="font-medium leading-relaxed text-body">Any amount works. Your donation keeps new tools coming.</p>
 
-			<ol class="space-y-5">
-				<li class="space-y-2">
-					<p class="font-bold text-ink">1. Donate on Ko-fi</p>
-					<p class="text-sm font-medium text-body">Put this code in your Ko-fi message. It helps if your Ko-fi email is different.</p>
-					<div class="flex items-center gap-2">
-						<code id="jf-code" class="rounded-md border-2 border-ink bg-cream px-3 py-1.5 font-mono text-base font-bold text-ink">JF-......</code>
-						<button type="button" id="jf-copy" class="nb-btn nb-btn-white nb-btn-sm">Copy</button>
-					</div>
-					<a href={siteData.social.kofi} target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn-red w-full !no-underline">Donate on Ko-fi ↗</a>
-				</li>
-				<li class="space-y-2">
-					<p class="font-bold text-ink">2. Keep this window open</p>
-					<p class="text-sm font-medium text-body">Your download opens by itself once your donation arrives. It can take up to a minute.</p>
-					<p id="jf-wait" role="status" aria-live="polite" class="rounded-md border-2 border-ink bg-sun-soft px-3 py-2 text-sm font-bold text-ink">Waiting for your donation...</p>
-				</li>
-			</ol>
+			<div class="space-y-2">
+				<p class="text-sm font-medium text-body">Put this code in your Ko-fi message. It helps if your Ko-fi email is different.</p>
+				<div class="flex items-center gap-2">
+					<code id="jf-code" class="rounded-md border-2 border-ink bg-cream px-3 py-1.5 font-mono text-base font-bold text-ink">JF-......</code>
+					<button type="button" id="jf-copy" class="nb-btn nb-btn-white nb-btn-sm">Copy</button>
+				</div>
+				<a href={siteData.social.kofi} target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn-red w-full !no-underline">Donate on Ko-fi ↗</a>
+			</div>
+
+			<div id="jf-alert" role="status" aria-live="polite" class="flex gap-3 rounded-md border-2 border-ink bg-sun-soft p-3">
+				<span id="jf-spin" aria-hidden="true" class="mt-0.5 block h-5 w-5 shrink-0 animate-spin rounded-full border-[3px] border-ink border-t-transparent"></span>
+				<div class="min-w-0 space-y-1 text-sm">
+					<p class="font-bold text-ink">Keep this window open.</p>
+					<p class="font-medium text-body">Your download opens by itself once your donation arrives. It can take up to a minute.</p>
+					<p id="jf-wait" class="font-bold text-ink">Checking for your donation...</p>
+				</div>
+			</div>
 
 			<details class="rounded-md border-2 border-ink bg-cream p-3">
 				<summary class="cursor-pointer text-sm font-bold text-ink">Forgot the code in your message?</summary>
@@ -67,6 +68,10 @@ const FIELD =
 					<p class="text-xs font-medium text-muted">Your email is only used to match your donation. We keep a scrambled version, not the email itself.</p>
 				</div>
 			</details>
+
+			<p class="text-center text-sm font-medium text-body">
+				Need help? <a href={portal.contactPath} target="_blank" rel="noopener" class="font-bold text-flame-dark underline decoration-2 underline-offset-4 hover:bg-sun hover:text-ink">Contact us ↗</a>
+			</p>
 		</div>
 	</dialog>
 </ToolLayout>
@@ -94,10 +99,27 @@ const FIELD =
 
 		document.querySelectorAll("[data-open-donate]").forEach((b) => b.addEventListener("click", () => dlg.showModal()));
 		dlg.querySelector("[data-close-donate]")?.addEventListener("click", () => dlg.close());
-		dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+		// Static backdrop: clicking outside does not close the window, it only gives a small bump. The X button and Esc still close it.
+		dlg.addEventListener("click", (e) => {
+			if (e.target !== dlg) return;
+			dlg.classList.remove("nb-bump");
+			void dlg.offsetWidth;
+			dlg.classList.add("nb-bump");
+		});
+		dlg.addEventListener("animationend", () => dlg.classList.remove("nb-bump"));
 		dlg.querySelector("#jf-copy")?.addEventListener("click", () => navigator.clipboard?.writeText(code));
 
 		const waitEl = dlg.querySelector<HTMLElement>("#jf-wait")!;
+		const alertEl = dlg.querySelector<HTMLElement>("#jf-alert")!;
+		const spinEl = dlg.querySelector<HTMLElement>("#jf-spin")!;
+		const TONES = ["bg-sun-soft", "bg-mint", "bg-salmon"];
+		// One alert for the whole wait: a spinner while checking, then green (found), red (problem) or plain (gave up).
+		const setWait = (text: string, state: "waiting" | "ok" | "error" | "idle" = "waiting") => {
+			waitEl.textContent = text;
+			spinEl.hidden = state === "ok" || state === "error" || state === "idle";
+			alertEl.classList.remove(...TONES);
+			alertEl.classList.add(state === "ok" ? "bg-mint" : state === "error" ? "bg-salmon" : "bg-sun-soft");
+		};
 		let timer: number | undefined;
 
 		// One question to the server. Returns true when the download page is opening.
@@ -121,16 +143,20 @@ const FIELD =
 		// While the window is open, ask every 5 seconds (for up to 10 minutes) whether Ko-fi has told us about the donation.
 		function startWaiting() {
 			clearTimeout(timer);
+			// This tab already has a download link: go back to it (the page checks it is still valid) instead of using up another one.
+			try {
+				if (sessionStorage.getItem("jf-token")) { location.href = thanks; return; }
+			} catch {}
 			const end = Date.now() + 10 * 60 * 1000;
-			waitEl.textContent = "Waiting for your donation...";
+			setWait("Checking for your donation...");
 			const tick = async () => {
 				if (!dlg.open) return;
 				try {
 					const r = await check();
-					if (r === "ready") { waitEl.textContent = "Donation found! Opening your download..."; return; }
-					if (r !== "pending") { waitEl.textContent = r; return; }
+					if (r === "ready") { setWait("Donation found! Opening your download...", "ok"); return; }
+					if (r !== "pending") { setWait(r, "error"); return; }
 				} catch {}
-				if (Date.now() > end) { waitEl.textContent = "Still waiting. Close and reopen this window, or use the email option below."; return; }
+				if (Date.now() > end) { setWait("Still waiting. Close and reopen this window, or use the email option below.", "idle"); return; }
 				timer = window.setTimeout(tick, 5000);
 			};
 			tick();

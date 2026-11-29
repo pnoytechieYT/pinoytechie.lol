@@ -174,7 +174,8 @@ async function claim(req, env) {
 async function session(req, env, url) {
 	const t = await getSession(req, env, url.searchParams.get("token"));
 	if (!t) return json(req, env, { error: "invalid" }, 401);
-	return json(req, env, { password: env.ZIP_PASSWORD, expiresAt: t.exp });
+	// expiresIn lets the page count down from the server clock, so a wrong phone clock does not matter.
+	return json(req, env, { password: env.ZIP_PASSWORD, expiresAt: t.exp, expiresIn: Math.max(0, Math.round((t.exp - Date.now()) / 1000)) });
 }
 
 async function download(req, env, url) {

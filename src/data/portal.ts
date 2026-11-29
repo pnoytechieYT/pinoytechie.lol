@@ -9,4 +9,5 @@ export const portal = {
 	videoId: "dWhcjODUHdk",
 	videoSi: "x3uoj9RXuyPu40SI",
 	thanksPath: "/tools/juanfi-portal/thanks/",
+	contactPath: "/contact/",
 };

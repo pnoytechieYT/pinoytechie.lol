@@ -415,6 +415,25 @@
 		}
 	}
 
+	/* Modal that cannot be dismissed by clicking outside: it gives a small bump instead (like a static Bootstrap modal) */
+	.nb-bump {
+		animation: nb-bump 0.22s ease-out;
+	}
+	@keyframes nb-bump {
+		0%,
+		100% {
+			transform: scale(1);
+		}
+		50% {
+			transform: scale(1.025);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.nb-bump {
+			animation: none;
+		}
+	}
+
 	/* Number that counts up when scrolled into view (see TrustBar.astro) */
 	.count-pop {
 		animation: count-pop 0.35s ease-out;
