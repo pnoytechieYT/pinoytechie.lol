@@ -15,8 +15,8 @@ interface Props {
 	/** false = no prose wrapper, page supplies its own markup */
 	prose?: boolean;
 	schema?: Record<string, unknown>[];
-	/** pages between Home and this page in the breadcrumb, e.g. [{ name: "Tools", href: "/tools/" }] */
-	parents?: { name: string; href: string }[];
+	/** pages between Home and this page in the breadcrumb, e.g. [{ name: "Tools", href: "/tools/" }]. Add `icon` for a small logo before the name */
+	parents?: { name: string; href: string; icon?: string }[];
 	/** short name for this page in the breadcrumb (defaults to the heading) */
 	crumbName?: string;
 	/** small logo shown inside the current-page breadcrumb box, like a guide category */

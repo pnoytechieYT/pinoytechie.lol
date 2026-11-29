@@ -1,12 +1,18 @@
 ---
 import PageLayout from "@/layouts/PageLayout.astro";
 import { portal } from "@/data/portal";
+import { getTool } from "@/data/tools";
+
+const tool = getTool("/tools/juanfi-portal/");
 ---
 
 <PageLayout
 	title="Thank you (JuanFi Portal)"
 	heading="Thank you!"
 	description="Your JuanFi Portal download."
+	lead="This page works on this device only. Please don't share the file or the password."
+	parents={[{ name: tool.name, href: tool.href, icon: tool.icon }]}
+	crumbName="Donation received"
 	path="/tools/juanfi-portal/thanks/"
 	noindex
 	prose={false}>
@@ -17,15 +23,6 @@ import { portal } from "@/data/portal";
 		</div>
 
 		<div id="ready" hidden class="nb-card overflow-hidden bg-white">
-			<!-- Header strip -->
-			<div class="flex items-center gap-4 border-b-[3px] border-ink bg-sun p-5">
-				<img src="/juanfi-portal-logo.webp" alt="" width="64" height="64" class="h-16 w-16 shrink-0 rounded-md border-[3px] border-ink bg-white shadow-hard-sm" />
-				<div class="min-w-0">
-					<span class="nb-tag nb-tag-dark">Donation received</span>
-					<p class="mt-2 text-lg font-bold leading-snug text-ink">Salamat for supporting Pinoy Techie!</p>
-				</div>
-			</div>
-
 			<div class="space-y-6 p-6">
 				<img src="/images/thank-you.gif" alt="Thanks for your support" width="200" height="200" class="mx-auto -my-2 h-40 w-40 sm:h-48 sm:w-48" />
 
@@ -50,11 +47,6 @@ import { portal } from "@/data/portal";
 						<button type="button" id="pw-show" class="nb-btn nb-btn-white nb-btn-sm">Show</button>
 						<button type="button" id="pw-copy" class="nb-btn nb-btn-white nb-btn-sm">Copy</button>
 					</div>
-				</div>
-
-				<div class="rounded-md border-2 border-ink bg-sun-soft p-3 text-sm font-medium text-ink">
-					<p class="font-bold">Heads up</p>
-					<p class="mt-1">This page works on this device only. Please don't share the file or the password.</p>
 				</div>
 
 				<p class="text-center text-sm font-medium text-body">
@@ -139,8 +131,10 @@ import { portal } from "@/data/portal";
 			});
 
 			// Count down from the server's remaining seconds (falls back to the expiry time) so the device clock does not matter.
-			const total = typeof data.expiresIn === "number" ? data.expiresIn * 1000 : Math.max(0, data.expiresAt - Date.now());
-			const deadline = Date.now() + total;
+			const left0 = typeof data.expiresIn === "number" ? data.expiresIn * 1000 : Math.max(0, data.expiresAt - Date.now());
+			// The bar shows time left out of the link's whole life (30 minutes), so it stays where it was after a refresh.
+			const total = (typeof data.ttl === "number" ? data.ttl : 30 * 60) * 1000;
+			const deadline = Date.now() + left0;
 			const count = $("count");
 			const bar = $("bar");
 			const timer = $("timer");
