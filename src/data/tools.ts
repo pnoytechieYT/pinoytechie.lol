@@ -39,7 +39,7 @@ export const toolGroups: ToolGroup[] = [
 			{
 				name: "JuanFi Portal",
 				href: "/tools/juanfi-portal/",
-				description: "A portal for JuanFi piso wifi. Watch the video, then download it with a Ko-fi donation of any amount.",
+				description: "See the ClayVibe, VoltCore and NeonVerse JuanFi portals, follow the ESP8266 wireless setup videos, then download with a Ko-fi donation of any amount.",
 				badge: "J",
 				icon: "/juanfi-portal-logo.webp",
 			},
