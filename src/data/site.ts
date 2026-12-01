@@ -1,3 +1,5 @@
+import { assets } from "./assets";
+
 export interface Step {
 	title: string;
 	description: string;
@@ -23,12 +25,12 @@ export const siteData = {
 	description:
 		"Philippine facts and stories in videos and Shorts from the Pinoy Techie YouTube channel, plus independent, plain-language MariBank, GCash and Maya guides.",
 
-	logo: { src: "/logo.png", small: "/logo-128.png", icon: "/logo-96.webp", width: 512, height: 512 },
+	logo: { src: assets.brand.logo512, small: assets.brand.logo128, icon: assets.brand.logo96, width: 512, height: 512 },
 	// MariBank's own app icon, shown so visitors can recognise it
-	maribankLogo: "/maribank-logo.png",
+	maribankLogo: assets.logos.maribank,
 	// 96px WebP of the same icon for on-page use (it is only ever shown at 20-48px)
-	maribankIcon: "/maribank-logo-96.webp",
-	ogImage: "/og-default.png",
+	maribankIcon: assets.logos.maribank96,
+	ogImage: assets.brand.ogDefault,
 	ogImageAlt:
 		"Pinoy Techie logo: an eagle with lightning bolts on a yellow circle",
 
@@ -43,7 +45,7 @@ export const siteData = {
 		url: "/about/",
 		jobTitle: "",
 		bio: "Pinoy Techie covers technology, internet services, telecommunications, and interesting discoveries in the Philippines.",
-		image: "/my-profile.png",
+		image: assets.brand.logo128, // same picture as the small logo
 		sameAs: ["https://www.youtube.com/@pinoy.techie"],
 	},
 
@@ -109,7 +111,7 @@ export const siteData = {
 	social: {
 		youtube: "https://www.youtube.com/@pinoy.techie",
 		email: "contact@pinoytechie.lol", // e.g. "hello@pinoytechie.lol"
-		kofi: "https://ko-fi.com/donatepinoytechie", // donation link in the footer (animated sticker: public/kofi.webp)
+		kofi: "https://ko-fi.com/donatepinoytechie", // donation link in the footer (animated sticker: public/images/social/kofi.webp)
 	},
 
 	// Home page video block wording. The video itself is the first `featured: true`

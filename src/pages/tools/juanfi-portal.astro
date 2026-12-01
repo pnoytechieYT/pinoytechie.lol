@@ -1,19 +1,22 @@
 ---
 import ToolLayout from "@/layouts/ToolLayout.astro";
-import YouTubeEmbed from "@/components/YouTubeEmbed.astro";
-import { portal, portalDesigns, tutorials, officialDocs } from "@/data/portal";
-import { siteData } from "@/data/site";
-
-const FIELD =
-	"mt-2 w-full rounded-md border-[3px] border-ink bg-cream px-3 py-2.5 text-base font-bold text-ink shadow-hard-sm focus:outline-none focus:ring-4 focus:ring-sun";
+import ContentSection from "@/components/ui/ContentSection.astro";
+import TableOfContents from "@/components/ui/TableOfContents.astro";
+import TextLink from "@/components/ui/TextLink.astro";
+import PortalOverview from "@/components/tools/juanfi/PortalOverview.astro";
+import PortalDesignCard from "@/components/tools/juanfi/PortalDesignCard.astro";
+import TutorialVideos from "@/components/tools/juanfi/TutorialVideos.astro";
+import GetPortalCard from "@/components/tools/juanfi/GetPortalCard.astro";
+import DonateModal from "@/components/tools/juanfi/DonateModal.astro";
+import { portalDesigns, officialDocs } from "@/data/juanfi-portal";
 
 // "On this page" list (same idea as the guides): h2 sections, with the three portals under the first one.
 const toc = [
-	{ id: "portals", label: "The portals", sub: portalDesigns.map((d) => ({ id: d.id, label: d.name })) },
-	{ id: "videos", label: "ESP8266 wireless setup", sub: [] as { id: string; label: string }[] },
-	{ id: "docs", label: "Official documentation", sub: [] as { id: string; label: string }[] },
+	{ id: "portals", label: "The portals", depth: 2 as const },
+	...portalDesigns.map((d) => ({ id: d.id, label: d.name, depth: 3 as const })),
+	{ id: "videos", label: "ESP8266 wireless setup", depth: 2 as const },
+	{ id: "docs", label: "Official documentation", depth: 2 as const },
 ];
-const H2 = "scroll-mt-24 text-2xl font-bold tracking-tight text-ink md:text-3xl";
 ---
 
 <ToolLayout
@@ -26,105 +29,39 @@ const H2 = "scroll-mt-24 text-2xl font-bold tracking-tight text-ink md:text-3xl"
 	<div>
 		<div class="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
 			<article class="min-w-0 space-y-14">
-				<section aria-labelledby="intro-title">
-					<h2 id="intro-title" class={H2}>What is the JuanFi portal?</h2>
+				<ContentSection titleId="intro-title">
+					<Fragment slot="title">What is the JuanFi portal?</Fragment>
 					<p class="mt-4 max-w-2xl font-medium leading-relaxed text-body">
-						<a href={officialDocs.repo} target="_blank" rel="noopener noreferrer" class="font-bold text-flame-dark underline decoration-2 underline-offset-4 hover:bg-sun hover:text-ink">JuanFi</a>
+						<TextLink href={officialDocs.repo} external>JuanFi</TextLink>
 						is an open-source coinslot system for MikroTik hotspots (piso wifi). The portal is the page your customers see when they connect to your wifi: how much time is left, a button to insert a coin, the promo rates and a voucher box.
 					</p>
 					<p class="mt-3 max-w-2xl font-medium leading-relaxed text-body">
 						Below are three portal designs, the video series for the ESP8266 wireless-based build, and the official JuanFi documentation.
 					</p>
-				</section>
+				</ContentSection>
 
-				<section id="portals" class="scroll-mt-24" aria-labelledby="portals-title">
-					<h2 id="portals-title" class={H2}>The <span class="hl">portals</span></h2>
+				<ContentSection id="portals">
+					<Fragment slot="title">The <span class="hl">portals</span></Fragment>
 					<p class="mt-4 max-w-2xl font-medium leading-relaxed text-body">All three work the same way. Only the look is different. Each one has two screens:</p>
-					<div class="mt-5 grid gap-4 sm:grid-cols-2">
-						<div class="rounded-md border-[3px] border-ink bg-white p-4">
-							<p class="nb-eyebrow">Home</p>
-							<p class="mt-1 text-sm font-bold text-ink">Not connected</p>
-							<ul class="mt-2 list-disc space-y-1 pl-5 text-sm font-medium leading-snug text-body">
-								<li>Red "Disconnected" badge and a timer at zero</li>
-								<li>Insert Coin, or Resume if the customer has paused time</li>
-								<li>Promo Rates and a voucher box</li>
-							</ul>
-						</div>
-						<div class="rounded-md border-[3px] border-ink bg-white p-4">
-							<p class="nb-eyebrow">Status</p>
-							<p class="mt-1 text-sm font-bold text-ink">Connected</p>
-							<ul class="mt-2 list-disc space-y-1 pl-5 text-sm font-medium leading-snug text-body">
-								<li>Green "Connected" badge and the time left</li>
-								<li>Pause Time and Extend Time</li>
-								<li>Promo Rates and a voucher box</li>
-							</ul>
-						</div>
-					</div>
+					<PortalOverview />
 					<p class="mt-4 max-w-2xl text-sm font-medium leading-relaxed text-muted">
 						Each portal also shows the customer's IP and MAC (MikroTik fills these in) and a scrolling tip about the Clear Cache button.
 					</p>
-
 					<div class="mt-8 space-y-8">
-						{
-							portalDesigns.map((d) => (
-								<div id={d.id} class="nb-card scroll-mt-24 bg-white p-5 sm:p-6">
-									<h3 class="text-xl font-bold tracking-tight text-ink sm:text-2xl">{d.name}</h3>
-									<p class="mt-1 max-w-xl text-sm font-medium leading-relaxed text-body sm:text-base">{d.tagline}</p>
-									<div class="mt-3 flex flex-wrap gap-2">
-										{d.look.map((t) => <span class="nb-tag nb-tag-white">{t}</span>)}
-									</div>
-									<div class={`mt-5 grid grid-cols-2 gap-4 rounded-md border-[3px] border-ink p-4 sm:gap-8 sm:p-5 ${d.tone}`}>
-										<figure>
-											<img
-												src={`/juanfi-portal/${d.id}-home.webp`}
-												alt={`${d.name} portal home screen: Disconnected, with Insert Coin and Promo Rates buttons`}
-												width="361"
-												height="748"
-												loading="lazy"
-												decoding="async"
-												class="mx-auto h-auto w-full max-w-[13rem]" />
-											<figcaption class="mt-3 text-center font-mono text-xs font-bold uppercase text-ink">Home · not connected</figcaption>
-										</figure>
-										<figure>
-											<img
-												src={`/juanfi-portal/${d.id}-status.webp`}
-												alt={`${d.name} portal status screen: Connected, with Pause Time and Extend Time buttons`}
-												width="361"
-												height="748"
-												loading="lazy"
-												decoding="async"
-												class="mx-auto h-auto w-full max-w-[13rem]" />
-											<figcaption class="mt-3 text-center font-mono text-xs font-bold uppercase text-ink">Status · connected</figcaption>
-										</figure>
-									</div>
-								</div>
-							))
-						}
+						{portalDesigns.map((d) => <PortalDesignCard design={d} />)}
 					</div>
-				</section>
+				</ContentSection>
 
-				<section id="videos" class="scroll-mt-24" aria-labelledby="videos-title">
-					<h2 id="videos-title" class={H2}>ESP8266 <span class="hl">wireless setup</span></h2>
+				<ContentSection id="videos">
+					<Fragment slot="title">ESP8266 <span class="hl">wireless setup</span></Fragment>
 					<p class="mt-4 max-w-2xl font-medium leading-relaxed text-body">
 						In the wireless-based build, the ESP8266 NodeMCU (the coinslot controller) connects to your MikroTik over wifi. The ESP8266 wireless-based connection diagram was made by Pinoy Techie. Follow the parts in order:
 					</p>
-					<div class="mt-6 grid gap-6 sm:grid-cols-2">
-						{
-							tutorials.map((t) => (
-								<figure class="min-w-0">
-									<YouTubeEmbed id={t.id} title={t.title} class="!shadow-hard-sm" />
-									<figcaption class="mt-3">
-										<p class="font-mono text-xs font-bold uppercase text-muted">Part {t.part}</p>
-										<p class="text-sm font-bold leading-snug text-ink">{t.short}</p>
-									</figcaption>
-								</figure>
-							))
-						}
-					</div>
-				</section>
+					<TutorialVideos />
+				</ContentSection>
 
-				<section id="docs" class="scroll-mt-24" aria-labelledby="docs-title">
-					<h2 id="docs-title" class={H2}>Official <span class="hl">documentation</span></h2>
+				<ContentSection id="docs">
+					<Fragment slot="title">Official <span class="hl">documentation</span></Fragment>
 					<div class="nb-card mt-5 space-y-4 bg-white p-5 sm:p-6">
 						<p class="font-medium leading-relaxed text-body">
 							JuanFi is made by its own developer, not by Pinoy Techie. The official repository has the full details: flashing files, the MikroTik scripts, the admin panel settings and the hardware list for wireless and LAN builds.
@@ -134,226 +71,15 @@ const H2 = "scroll-mt-24 text-2xl font-bold tracking-tight text-ink md:text-3xl"
 							<a href={officialDocs.website} target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn-white !no-underline">Official website ↗</a>
 						</div>
 					</div>
-				</section>
+				</ContentSection>
 			</article>
 
 			<aside class="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start" aria-label="Download and contents">
-				
-				<nav aria-labelledby="toc-title" class="nb-card hidden p-5 lg:block">
-					<h2 id="toc-title" class="nb-eyebrow">On this page</h2>
-					<ul class="mt-4 space-y-2.5 border-t-[3px] border-dashed border-ink pt-4 text-sm font-medium">
-						{
-							toc.map((h) => (
-								<>
-									<li>
-										<a href={`#${h.id}`} data-toc-link class="block px-1 text-ink transition-colors hover:bg-sun-soft [&.is-active]:bg-sun [&.is-active]:font-bold">
-											{h.label}
-										</a>
-									</li>
-									{h.sub.map((s) => (
-										<li class="ml-3 border-l-[3px] border-ink pl-3 text-[0.8125rem]">
-											<a href={`#${s.id}`} data-toc-link class="block px-1 text-ink transition-colors hover:bg-sun-soft [&.is-active]:bg-sun [&.is-active]:font-bold">
-												{s.label}
-											</a>
-										</li>
-									))}
-								</>
-							))
-						}
-					</ul>
-				</nav>
-				<div class="nb-card space-y-4 bg-white p-5">
-					<img src="/juanfi-portal-logo.webp" alt="" width="64" height="64" class="h-16 w-16" />
-					<h2 class="text-xl font-bold tracking-tight text-ink">Get JuanFi Portal</h2>
-					<p class="font-medium leading-relaxed text-body">Donate on Ko-fi with your code in the message. Your download page then opens by itself with the file and its ZIP password.</p>
-					<button type="button" data-open-donate class="nb-btn w-full">Download</button>
-					<noscript><p class="text-sm font-medium text-muted">The download needs JavaScript.</p></noscript>
-				</div>
+				<TableOfContents items={toc} class="hidden lg:block" />
+				<GetPortalCard />
 			</aside>
 		</div>
 	</div>
 
-	<dialog
-		id="donate-modal"
-		data-api={portal.api}
-		data-thanks={portal.thanksPath}
-		aria-labelledby="donate-title"
-		class="nb-card m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-[30rem] overflow-y-auto overscroll-contain bg-white p-0 backdrop:bg-ink/70">
-		<div class="space-y-4 p-4 sm:space-y-5 sm:p-6">
-			<div class="flex items-start justify-between gap-3">
-				<div class="min-w-0">
-					<h2 id="donate-title" class="text-lg font-bold tracking-tight text-ink sm:text-xl">Donate to download</h2>
-					<p class="mt-1 text-sm font-medium leading-snug text-body">Any amount works. Your donation keeps new tools coming.</p>
-				</div>
-				<button type="button" data-close-donate class="grid h-10 w-10 shrink-0 place-items-center rounded-md border-2 border-ink font-bold hover:bg-sun" aria-label="Close">✕</button>
-			</div>
-
-			<div id="jf-alert" role="status" aria-live="polite" class="flex items-center gap-3 rounded-md border-2 border-ink bg-sun-soft p-3">
-				<img id="jf-spin" src="/images/walking-heart.gif" alt="" width="50" height="60" class="h-12 w-auto shrink-0 sm:h-14" />
-				<p id="jf-wait" class="min-w-0 text-sm font-bold leading-snug text-ink">Keep this window open. Checking for your donation... It can take up to a minute.</p>
-			</div>
-
-			<div class="rounded-md border-[3px] border-ink bg-cream p-3 shadow-hard-sm sm:p-4">
-				<p class="nb-eyebrow text-muted">Your Ko-fi code</p>
-				<div class="mt-2 flex items-stretch gap-2">
-					<code id="jf-code" class="flex min-w-0 flex-1 items-center justify-center rounded-md border-2 border-ink bg-white px-2 py-2 font-mono text-lg font-bold tracking-wider text-ink sm:text-xl">JF-......</code>
-					<button type="button" id="jf-copy" class="nb-btn nb-btn-white nb-btn-sm shrink-0">Copy</button>
-				</div>
-				<p class="mt-2 text-xs font-medium leading-snug text-body sm:text-sm">Paste it in your Ko-fi message. It helps if your Ko-fi email is different.</p>
-			</div>
-
-			<a href={siteData.social.kofi} target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn-red w-full !py-3 !no-underline">Donate on Ko-fi ↗</a>
-
-			<details class="rounded-md border-2 border-ink bg-cream p-3">
-				<summary class="cursor-pointer text-sm font-bold text-ink">Forgot the code in your message?</summary>
-				<div class="mt-3 space-y-2">
-					<label for="jf-email" class="block text-sm font-bold text-ink">Email you used on Ko-fi</label>
-					<input id="jf-email" type="email" autocomplete="email" placeholder="you@example.com" class={FIELD} />
-					<button type="button" id="jf-claim" class="nb-btn w-full">Check my donation</button>
-					<p id="jf-status" role="status" aria-live="polite" class="min-h-6 text-sm font-bold text-flame-dark"></p>
-					<p class="text-xs font-medium text-muted">Your email is only used to match your donation. We keep a scrambled version, not the email itself.</p>
-				</div>
-			</details>
-
-			<p class="text-center text-sm font-medium text-body">
-				Need help? <a href={portal.contactPath} target="_blank" rel="noopener" class="font-bold text-flame-dark underline decoration-2 underline-offset-4 hover:bg-sun hover:text-ink">Contact us ↗</a>
-			</p>
-		</div>
-	</dialog>
+	<DonateModal />
 </ToolLayout>
-
-<script>
-	const dlg = document.querySelector<HTMLDialogElement>("#donate-modal");
-	if (dlg) {
-		const api = dlg.dataset.api ?? "";
-		const thanks = dlg.dataset.thanks ?? "/";
-		const codeEl = dlg.querySelector<HTMLElement>("#jf-code")!;
-		const emailEl = dlg.querySelector<HTMLInputElement>("#jf-email")!;
-		const claimBtn = dlg.querySelector<HTMLButtonElement>("#jf-claim")!;
-		const statusEl = dlg.querySelector<HTMLElement>("#jf-status")!;
-
-		// A short code the visitor can paste into the Ko-fi message. Kept for the tab session.
-		let code = "";
-		try { code = sessionStorage.getItem("jf-code") ?? ""; } catch {}
-		if (!code) {
-			const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-			const r = crypto.getRandomValues(new Uint8Array(6));
-			code = "JF-" + Array.from(r, (n) => abc[n % abc.length]).join("");
-			try { sessionStorage.setItem("jf-code", code); } catch {}
-		}
-		codeEl.textContent = code;
-
-		document.querySelectorAll("[data-open-donate]").forEach((b) => b.addEventListener("click", () => dlg.showModal()));
-		dlg.querySelector("[data-close-donate]")?.addEventListener("click", () => dlg.close());
-		// Static backdrop: clicking outside does not close the window, it only gives a small bump. The X button and Esc still close it.
-		dlg.addEventListener("click", (e) => {
-			if (e.target !== dlg) return;
-			dlg.classList.remove("nb-bump");
-			void dlg.offsetWidth;
-			dlg.classList.add("nb-bump");
-		});
-		dlg.addEventListener("animationend", () => dlg.classList.remove("nb-bump"));
-		const copyBtn = dlg.querySelector<HTMLElement>("#jf-copy");
-		copyBtn?.addEventListener("click", () => {
-			navigator.clipboard?.writeText(code);
-			if (!copyBtn) return;
-			copyBtn.textContent = "Copied!";
-			setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
-		});
-		// Keep the page behind the window from scrolling while it is open.
-		const lock = (on: boolean) => document.documentElement.classList.toggle("overflow-hidden", on);
-		document.querySelectorAll("[data-open-donate]").forEach((b) => b.addEventListener("click", () => lock(true)));
-		dlg.addEventListener("close", () => lock(false));
-
-		const waitEl = dlg.querySelector<HTMLElement>("#jf-wait")!;
-		const alertEl = dlg.querySelector<HTMLElement>("#jf-alert")!;
-		const spinEl = dlg.querySelector<HTMLElement>("#jf-spin")!;
-		const WAITING = "Keep this window open. Checking for your donation... It can take up to a minute.";
-		const TONES = ["bg-sun-soft", "bg-mint", "bg-salmon"];
-		// One alert for the whole wait: a spinner while checking, then green (found), red (problem) or plain (gave up).
-		const setWait = (text: string, state: "waiting" | "ok" | "error" | "idle" = "waiting") => {
-			waitEl.textContent = text;
-			spinEl.hidden = state === "ok" || state === "error" || state === "idle";
-			alertEl.classList.remove(...TONES);
-			alertEl.classList.add(state === "ok" ? "bg-mint" : state === "error" ? "bg-salmon" : "bg-sun-soft");
-		};
-		let timer: number | undefined;
-
-		// One question to the server. Returns true when the download page is opening.
-		async function check(email?: string) {
-			const res = await fetch(`${api}/api/claim`, {
-				method: "POST",
-				credentials: "include",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify(email ? { code, email } : { code }),
-			});
-			const data = await res.json().catch(() => ({}));
-			if (res.ok && data.status === "ready") {
-				// The token goes in the #hash: it is never sent to a server or in a referrer.
-				location.href = `${thanks}#t=${encodeURIComponent(data.token)}`;
-				return "ready";
-			}
-			if (!res.ok) return data.message ?? "Something went wrong. Please try again.";
-			return "pending";
-		}
-
-		// While the window is open, ask every 5 seconds (for up to 10 minutes) whether Ko-fi has told us about the donation.
-		function startWaiting() {
-			clearTimeout(timer);
-			// This tab already has a download link: go back to it (the page checks it is still valid) instead of using up another one.
-			try {
-				if (sessionStorage.getItem("jf-token")) { location.href = thanks; return; }
-			} catch {}
-			const end = Date.now() + 10 * 60 * 1000;
-			setWait(WAITING);
-			const tick = async () => {
-				if (!dlg.open) return;
-				try {
-					const r = await check();
-					if (r === "ready") { setWait("Donation found! Opening your download...", "ok"); return; }
-					if (r !== "pending") { setWait(r, "error"); return; }
-				} catch {}
-				if (Date.now() > end) { setWait("Still waiting. Close and reopen this window, or use the email option below.", "idle"); return; }
-				timer = window.setTimeout(tick, 5000);
-			};
-			tick();
-		}
-		dlg.addEventListener("close", () => clearTimeout(timer));
-		document.querySelectorAll("[data-open-donate]").forEach((b) => b.addEventListener("click", startWaiting));
-
-		claimBtn.addEventListener("click", async () => {
-			const email = emailEl.value.trim();
-			if (!/^\S+@\S+\.\S+$/.test(email)) { statusEl.textContent = "Enter the email you used on Ko-fi."; emailEl.focus(); return; }
-			claimBtn.disabled = true;
-			statusEl.textContent = "Checking...";
-			try {
-				const r = await check(email);
-				statusEl.textContent = r === "ready" ? "Found! Opening your download..." : r === "pending" ? "Not found yet. Ko-fi can take a minute, try again shortly." : r;
-			} catch {
-				statusEl.textContent = "Could not reach the server. Please try again.";
-			} finally {
-				claimBtn.disabled = false;
-			}
-		});
-	}
-</script>
-
-<script>
-	// Highlight the current section in "On this page"
-	const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")];
-	const tocTargets = tocLinks
-		.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
-		.filter((el): el is HTMLElement => !!el);
-	if (tocTargets.length && "IntersectionObserver" in window) {
-		const io = new IntersectionObserver(
-			(entries) => {
-				for (const e of entries) {
-					if (!e.isIntersecting) continue;
-					tocLinks.forEach((a) => a.classList.toggle("is-active", a.hash === `#${e.target.id}`));
-				}
-			},
-			{ rootMargin: "-80px 0px -70% 0px" },
-		);
-		tocTargets.forEach((t) => io.observe(t));
-	}
-</script>

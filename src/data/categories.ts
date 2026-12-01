@@ -5,9 +5,10 @@
  *   /blog/<post-slug>/              a post (URL never changes with the category)
  *
  * HOW TO ADD A NEW CATEGORY (example: "GoTyme Guide")
- *   1. Optional: put the logo in /public, e.g. /public/gotyme-logo.png (square, ~128px is plenty).
+ *   1. Optional: put the logo in /public/images/logos/, e.g. /public/images/logos/gotyme.png (square, ~128px is plenty),
+ *      then add `gotyme: `${IMG}/logos/gotyme.png`` under `logos` in src/data/assets.ts.
  *   2. Copy one of the blocks below, paste it under it and change the values:
- *        { slug: "gotyme", name: "GoTyme Guide", logo: "/gotyme-logo.png", ... }
+ *        { slug: "gotyme", name: "GoTyme Guide", logo: assets.logos.gotyme, ... }
  *   3. Create the folder src/posts/gotyme/ and put the Markdown files in it.
  *      The folder name must equal the slug, so no `category:` line is needed in the posts.
  *   Done. The hub, the category page, the breadcrumbs, the sitemap and the
@@ -28,6 +29,8 @@
  * A category with no published posts is hidden from the hub and navigation
  * until its first post goes live (its page still exists but is noindex).
  */
+import { assets } from "./assets";
+
 export type CategoryGroupId = "banks" | "providers";
 
 export interface CategoryGroup {
@@ -83,7 +86,7 @@ export const categories: Category[] = [
 		seoTitle: "MariBank Guides and Comparisons",
 		seoDescription:
 			"Plain-language guides on MariBank: is it legit, how it compares with GCash, savings rates, fees, and how to get the most from the sign-up reward.",
-		logo: "/maribank-logo.png",
+		logo: assets.logos.maribank,
 		pinned: true,
 		inNav: true,
 	},
@@ -97,7 +100,7 @@ export const categories: Category[] = [
 		seoTitle: "GCash Guides: Verify, Fees, Limits, GSave",
 		seoDescription:
 			"Plain-language GCash guides: how to get fully verified, the 2026 fees and wallet limits, and how GSave savings and its partner banks compare.",
-		logo: "/gcash-logo.png",
+		logo: assets.logos.gcash,
 		inNav: true,
 	},
 	{
@@ -110,7 +113,7 @@ export const categories: Category[] = [
 		seoTitle: "Maya Guides: Referral Code, Upgrade, Savings",
 		seoDescription:
 			"Plain-language Maya guides: the Maya referral code and reward, how to upgrade your account, how Maya Savings interest works, and Maya vs GCash.",
-		logo: "/maya-logo.png",
+		logo: assets.logos.maya,
 		inNav: true,
 	},
 	{
@@ -130,7 +133,7 @@ export const categories: Category[] = [
 		slug: "globe-tm",
 		group: "providers",
 		shortName: "Globe/TM",
-		logo: "/globe-logo.png",
+		logo: assets.logos.globe,
 		name: "Globe and TM Guide",
 		description:
 			"Practical Globe and TM guides: SIM registration, eSIM, checking your data balance, paying your bill and fixing signal or slow data.",
@@ -143,7 +146,7 @@ export const categories: Category[] = [
 		slug: "smart-tnt-sun",
 		group: "providers",
 		shortName: "Smart/TnT/Sun",
-		logo: "/smart-logo.png",
+		logo: assets.logos.smart,
 		name: "Smart, TNT and Sun Guide",
 		description:
 			"Practical Smart and TNT guides, plus what happened to Sun: how the brands differ, SIM registration, eSIM, checking data and fixing common connection problems.",
@@ -156,7 +159,7 @@ export const categories: Category[] = [
 		slug: "dito",
 		group: "providers",
 		shortName: "DITO",
-		logo: "/dito-logo.png",
+		logo: assets.logos.dito,
 		name: "DITO Guide",
 		description:
 			"Practical DITO guides: SIM registration, number porting, checking coverage before you switch, eSIM and fixing common connection problems.",

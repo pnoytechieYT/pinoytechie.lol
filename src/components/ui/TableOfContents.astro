@@ -1,0 +1,53 @@
+---
+/**
+ * The "On this page" box. `items` is a flat list in page order: depth 2 = main entry, depth 3 = indented
+ * sub-entry. The script highlights the entry of the section being read. Used by guides and tool pages.
+ * Pass `class` for layout (e.g. "hidden lg:block" or a grid column).
+ */
+export interface TocItem {
+	id: string;
+	label: string;
+	depth?: 2 | 3;
+}
+interface Props {
+	items: TocItem[];
+	class?: string;
+}
+const { items, class: className } = Astro.props;
+const LINK = "block px-1 text-ink transition-colors hover:bg-sun-soft [&.is-active]:bg-sun [&.is-active]:font-bold";
+---
+
+<nav aria-labelledby="toc-title" class:list={["nb-card p-5", className]}>
+	<h2 id="toc-title" class="nb-eyebrow">On this page</h2>
+	<ul class="mt-4 space-y-2.5 border-t-[3px] border-dashed border-ink pt-4 text-sm font-medium">
+		{
+			items.map((h) => (
+				<li class={h.depth === 3 ? "ml-3 border-l-[3px] border-ink pl-3 text-[0.8125rem]" : ""}>
+					<a href={`#${h.id}`} data-toc-link class={LINK}>
+						{h.label}
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</nav>
+
+<script>
+	// Highlight the current section in "On this page"
+	const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")];
+	const targets = links
+		.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+		.filter((el): el is HTMLElement => !!el);
+	if (targets.length && "IntersectionObserver" in window) {
+		const io = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					if (!e.isIntersecting) continue;
+					links.forEach((a) => a.classList.toggle("is-active", a.hash === `#${e.target.id}`));
+				}
+			},
+			{ rootMargin: "-80px 0px -70% 0px" },
+		);
+		targets.forEach((t) => io.observe(t));
+	}
+</script>

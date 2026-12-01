@@ -1,7 +1,8 @@
 ---
-import StoreButton from "@/components/StoreButton.astro";
-import CopyButton from "@/components/CopyButton.astro";
+import StoreButton from "@/components/ui/StoreButton.astro";
+import CopyButton from "@/components/ui/CopyButton.astro";
 import { siteData } from "@/data/site";
+import { assets } from "@/data/assets";
 ---
 
 <section id="download" class="relative overflow-hidden bg-flame" aria-labelledby="download-title">
@@ -27,7 +28,7 @@ import { siteData } from "@/data/site";
 			<div class="flex flex-wrap items-center gap-4 lg:col-span-5 lg:justify-end">
 				<StoreButton
 					href="https://play.google.com/store/apps/details?id=ph.seabank.seabank&hl=en"
-					src="/images/playstore-btn.webp"
+					src={assets.badges.googlePlay}
 					alt="Get it on Google Play"
 					label="Download MariBank from Google Play Store"
 					width={1280}
@@ -35,7 +36,7 @@ import { siteData } from "@/data/site";
 				/>
 				<StoreButton
 					href="https://apps.apple.com/ph/app/maribank-ph-seabank/id1592249158"
-					src="/images/appstore-btn.webp"
+					src={assets.badges.appStore}
 					alt="Download on the App Store"
 					label="Download MariBank from Apple App Store"
 					width={800}

@@ -2,8 +2,8 @@
 
 | Feature | Where | You maintain |
 | --- | --- | --- |
-| Analytics (cookie-free) | `src/components/Analytics.astro`, `src/data/site.ts` > `analytics` | paste ONE ID (Umami or Cloudflare) |
-| Trust layer | `src/pages/editorial-policy.astro`, `src/components/AuthorBox.astro`, `src/data/site.ts` > `author` | your real name, bio, photo, profile links |
+| Analytics (cookie-free) | `src/components/seo/Analytics.astro`, `src/data/site.ts` > `analytics` | paste ONE ID (Umami or Cloudflare) |
+| Trust layer | `src/pages/editorial-policy.astro`, `src/components/blog/AuthorBox.astro`, `src/data/site.ts` > `author` | your real name, bio, photo, profile links |
 | Per-guide share images | `src/pages/og/[slug].png.ts` | nothing (a guide can set its own `image:`) |
 | Site search (Pagefind) | `src/pages/search.astro`, `package.json` build script | nothing |
 | Tools section (/tools/ + nav dropdown) | `src/data/tools.ts`, `src/pages/tools/index.astro` | one entry per new tool |

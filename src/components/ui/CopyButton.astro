@@ -20,26 +20,13 @@ const variants = { red: "nb-btn-red", dark: "nb-btn-dark", sun: "", seal: "angpa
 </button>
 
 <script>
+	import { copyText } from "@/lib/clipboard";
+
 	function setCopied(btn: HTMLButtonElement, copied: boolean) {
 		btn.querySelector("[data-icon=copy]")?.classList.toggle("hidden", copied);
 		btn.querySelector("[data-icon=done]")?.classList.toggle("hidden", !copied);
 		const label = btn.querySelector<HTMLElement>("[data-label]");
 		if (label) label.textContent = copied ? "Copied" : "Copy code";
-	}
-
-	async function copyText(text: string) {
-		try {
-			await navigator.clipboard.writeText(text);
-		} catch {
-			const area = document.createElement("textarea");
-			area.value = text;
-			area.style.position = "fixed";
-			area.style.opacity = "0";
-			document.body.appendChild(area);
-			area.select();
-			document.execCommand("copy");
-			area.remove();
-		}
 	}
 
 	document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => {

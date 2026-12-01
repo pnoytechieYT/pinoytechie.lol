@@ -1,0 +1,17 @@
+---
+/**
+ * The site's standard text box (thick black border, hard shadow, yellow focus ring).
+ * `textSize` sets the text size: "md" (default) or "lg" (calculator). Any other attribute (id, type, name,
+ * placeholder, value, aria-*, ...) is passed to the <input>. Add `class` for extra styles such as `aria-invalid:*`.
+ */
+interface Props extends astroHTML.JSX.InputHTMLAttributes {
+	textSize?: "md" | "lg";
+	class?: string;
+}
+const { textSize = "md", class: className, ...rest } = Astro.props;
+const sizes = { md: "text-base", lg: "text-lg" } as const;
+---
+
+<input
+	{...rest}
+	class:list={["mt-2 w-full rounded-md border-[3px] border-ink bg-cream px-3 py-2.5 font-bold text-ink shadow-hard-sm focus:outline-none focus:ring-4 focus:ring-sun", sizes[textSize], className]} />

@@ -1,11 +1,12 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import Breadcrumbs from "@/components/Breadcrumbs.astro";
-import Angpao from "@/components/Angpao.astro";
-import AuthorBox from "@/components/AuthorBox.astro";
-import YouTubeEmbed from "@/components/YouTubeEmbed.astro";
+import Breadcrumbs from "@/components/layout/Breadcrumbs.astro";
+import Angpao from "@/components/ui/Angpao.astro";
+import AuthorBox from "@/components/blog/AuthorBox.astro";
+import TableOfContents from "@/components/ui/TableOfContents.astro";
+import YouTubeEmbed from "@/components/media/YouTubeEmbed.astro";
 import { relatedVideo } from "@/lib/related-video";
-import PostCard from "@/components/PostCard.astro";
+import PostCard from "@/components/blog/PostCard.astro";
 import { getCategory, getPosts, getRelated, formatDateShort, slugify } from "@/lib/posts";
 import { siteData } from "@/data/site";
 import { abs, authorNode, breadcrumbNode, ids, webPageNode } from "@/lib/seo";
@@ -165,18 +166,7 @@ const schema = [
 		<aside class="min-w-0 space-y-6 md:grid md:grid-cols-2 md:items-start md:gap-8 md:space-y-0 lg:sticky lg:top-24 lg:block lg:space-y-6 lg:self-start" aria-label="Sidebar">
 			{
 				tocH2Count >= 3 && (
-					<nav aria-labelledby="toc-title" class="nb-card p-5 md:col-start-1">
-						<h2 id="toc-title" class="nb-eyebrow">On this page</h2>
-						<ul class="mt-4 space-y-2.5 border-t-[3px] border-dashed border-ink pt-4 text-sm font-medium">
-							{toc.map((h) => (
-								<li class={h.depth === 3 ? "ml-3 border-l-[3px] border-ink pl-3 text-[0.8125rem]" : ""}>
-									<a href={`#${h.slug}`} data-toc-link class="block px-1 text-ink transition-colors hover:bg-sun-soft [&.is-active]:bg-sun [&.is-active]:font-bold">
-										{h.text}
-									</a>
-								</li>
-							))}
-						</ul>
-					</nav>
+					<TableOfContents items={toc.map((h) => ({ id: h.slug, label: h.text, depth: h.depth as 2 | 3 }))} class="md:col-start-1" />
 				)
 			}
 			{
@@ -246,22 +236,4 @@ const schema = [
 			setTimeout(() => (btn.textContent = "Copy"), 1800);
 		});
 	});
-
-	// Highlight the current section in "On this page"
-	const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")];
-	const targets = links
-		.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
-		.filter((el): el is HTMLElement => !!el);
-	if (targets.length && "IntersectionObserver" in window) {
-		const io = new IntersectionObserver(
-			(entries) => {
-				for (const e of entries) {
-					if (!e.isIntersecting) continue;
-					links.forEach((a) => a.classList.toggle("is-active", a.hash === `#${e.target.id}`));
-				}
-			},
-			{ rootMargin: "-80px 0px -70% 0px" },
-		);
-		targets.forEach((t) => io.observe(t));
-	}
 </script>

@@ -1,0 +1,119 @@
+---
+import Modal from "@/components/ui/Modal.astro";
+import TextInput from "@/components/ui/TextInput.astro";
+import TextLink from "@/components/ui/TextLink.astro";
+import { portal } from "@/data/juanfi-portal";
+import { assets } from "@/data/assets";
+import { siteData } from "@/data/site";
+---
+
+<Modal id="donate-modal" title="Donate to download" description="Any amount works. Your donation keeps new tools coming." data-api={portal.api} data-thanks={portal.thanksPath}>
+	<div id="jf-alert" role="status" aria-live="polite" class="flex items-center gap-3 rounded-md border-2 border-ink bg-sun-soft p-3">
+		<img id="jf-spin" src={assets.animations.walkingHeart} alt="" width="50" height="60" class="h-12 w-auto shrink-0 sm:h-14" />
+		<p id="jf-wait" class="min-w-0 text-sm font-bold leading-snug text-ink">Keep this window open. Checking for your donation... It can take up to a minute.</p>
+	</div>
+
+	<div class="rounded-md border-[3px] border-ink bg-cream p-3 shadow-hard-sm sm:p-4">
+		<p class="nb-eyebrow text-muted">Your Ko-fi code</p>
+		<div class="mt-2 flex items-stretch gap-2">
+			<code id="jf-code" class="flex min-w-0 flex-1 items-center justify-center rounded-md border-2 border-ink bg-white px-2 py-2 font-mono text-lg font-bold tracking-wider text-ink sm:text-xl">JF-......</code>
+			<button type="button" id="jf-copy" class="nb-btn nb-btn-white nb-btn-sm shrink-0">Copy</button>
+		</div>
+		<p class="mt-2 text-xs font-medium leading-snug text-body sm:text-sm">Paste it in your Ko-fi message. It helps if your Ko-fi email is different.</p>
+	</div>
+
+	<a href={siteData.social.kofi} target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn-red w-full !py-3 !no-underline">Donate on Ko-fi ↗</a>
+
+	<details class="rounded-md border-2 border-ink bg-cream p-3">
+		<summary class="cursor-pointer text-sm font-bold text-ink">Forgot the code in your message?</summary>
+		<div class="mt-3 space-y-2">
+			<label for="jf-email" class="block text-sm font-bold text-ink">Email you used on Ko-fi</label>
+			<TextInput id="jf-email" type="email" autocomplete="email" placeholder="you@example.com" />
+			<button type="button" id="jf-claim" class="nb-btn w-full">Check my donation</button>
+			<p id="jf-status" role="status" aria-live="polite" class="min-h-6 text-sm font-bold text-flame-dark"></p>
+			<p class="text-xs font-medium text-muted">Your email is only used to match your donation. We keep a scrambled version, not the email itself.</p>
+		</div>
+	</details>
+
+	<p class="text-center text-sm font-medium text-body">
+		Need help? <TextLink href={portal.contactPath} external>Contact us ↗</TextLink>
+	</p>
+</Modal>
+
+<script>
+	import { copyText, flashLabel } from "@/lib/clipboard";
+	import { safeSession } from "@/lib/safe-storage";
+	import { JUANFI_KEYS, claimDonation, getDonationCode } from "@/lib/juanfi-donation";
+
+	const dlg = document.querySelector<HTMLDialogElement>("#donate-modal");
+	if (dlg) {
+		const api = dlg.dataset.api ?? "";
+		const thanks = dlg.dataset.thanks ?? "/";
+		const codeEl = dlg.querySelector<HTMLElement>("#jf-code")!;
+		const emailEl = dlg.querySelector<HTMLInputElement>("#jf-email")!;
+		const claimBtn = dlg.querySelector<HTMLButtonElement>("#jf-claim")!;
+		const statusEl = dlg.querySelector<HTMLElement>("#jf-status")!;
+		const copyBtn = dlg.querySelector<HTMLElement>("#jf-copy");
+		const waitEl = dlg.querySelector<HTMLElement>("#jf-wait")!;
+		const alertEl = dlg.querySelector<HTMLElement>("#jf-alert")!;
+		const spinEl = dlg.querySelector<HTMLElement>("#jf-spin")!;
+
+		const code = getDonationCode();
+		codeEl.textContent = code;
+		copyBtn?.addEventListener("click", async () => {
+			await copyText(code);
+			flashLabel(copyBtn, "Copied!");
+		});
+
+		const WAITING = "Keep this window open. Checking for your donation... It can take up to a minute.";
+		const TONES = ["bg-sun-soft", "bg-mint", "bg-salmon"];
+		// One alert for the whole wait: a spinner while checking, then green (found), red (problem) or plain (gave up).
+		const setWait = (text: string, state: "waiting" | "ok" | "error" | "idle" = "waiting") => {
+			waitEl.textContent = text;
+			spinEl.hidden = state === "ok" || state === "error" || state === "idle";
+			alertEl.classList.remove(...TONES);
+			alertEl.classList.add(state === "ok" ? "bg-mint" : state === "error" ? "bg-salmon" : "bg-sun-soft");
+		};
+		let timer: number | undefined;
+
+		// While the window is open, ask every 5 seconds (for up to 10 minutes) whether Ko-fi has told us about the donation.
+		function startWaiting() {
+			clearTimeout(timer);
+			// This tab already has a download link: go back to it (the page checks it is still valid) instead of using up another one.
+			if (safeSession.get(JUANFI_KEYS.token)) {
+				location.href = thanks;
+				return;
+			}
+			const end = Date.now() + 10 * 60 * 1000;
+			setWait(WAITING);
+			const tick = async () => {
+				if (!dlg!.open) return;
+				try {
+					const r = await claimDonation(api, thanks, code);
+					if (r === "ready") { setWait("Donation found! Opening your download...", "ok"); return; }
+					if (r !== "pending") { setWait(r, "error"); return; }
+				} catch {}
+				if (Date.now() > end) { setWait("Still waiting. Close and reopen this window, or use the email option below.", "idle"); return; }
+				timer = window.setTimeout(tick, 5000);
+			};
+			tick();
+		}
+		dlg.addEventListener("close", () => clearTimeout(timer));
+		dlg.addEventListener("modal:open", startWaiting);
+
+		claimBtn.addEventListener("click", async () => {
+			const email = emailEl.value.trim();
+			if (!/^\S+@\S+\.\S+$/.test(email)) { statusEl.textContent = "Enter the email you used on Ko-fi."; emailEl.focus(); return; }
+			claimBtn.disabled = true;
+			statusEl.textContent = "Checking...";
+			try {
+				const r = await claimDonation(api, thanks, code, email);
+				statusEl.textContent = r === "ready" ? "Found! Opening your download..." : r === "pending" ? "Not found yet. Ko-fi can take a minute, try again shortly." : r;
+			} catch {
+				statusEl.textContent = "Could not reach the server. Please try again.";
+			} finally {
+				claimBtn.disabled = false;
+			}
+		});
+	}
+</script>

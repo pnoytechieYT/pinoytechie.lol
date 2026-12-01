@@ -1,0 +1,19 @@
+---
+/**
+ * The site's standard inline text link (bold, flame colour, underlined, yellow on hover).
+ * Add `external` for links that open in a new tab.
+ */
+interface Props extends astroHTML.JSX.AnchorHTMLAttributes {
+	href: string;
+	external?: boolean;
+	class?: string;
+}
+const { external = false, class: className, ...rest } = Astro.props;
+---
+
+<a
+	{...rest}
+	{...external ? { target: "_blank", rel: "noopener noreferrer" } : {}}
+	class:list={["font-bold text-flame-dark underline decoration-2 underline-offset-4 hover:bg-sun hover:text-ink", className]}>
+	<slot />
+</a>

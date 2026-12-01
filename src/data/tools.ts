@@ -5,6 +5,8 @@
  * To add a tool: create its page in src/pages/tools/, then add one entry to a group below
  * (or add a new group). Nothing else needs editing.
  */
+import { assets } from "./assets";
+
 export interface Tool {
 	name: string;
 	href: string;
@@ -29,7 +31,7 @@ export const toolGroups: ToolGroup[] = [
 				href: "/tools/savings-interest-calculator/",
 				description: "See what your savings earn in MariBank, Maya and GCash GSave partner banks after the 20% tax. Every rate shows its date and source.",
 				badge: "S",
-				icon: "/savings-calculator-icon.webp",
+				icon: assets.tools.savingsCalculator.icon,
 			},
 		],
 	},
@@ -41,7 +43,7 @@ export const toolGroups: ToolGroup[] = [
 				href: "/tools/juanfi-portal/",
 				description: "See the ClayVibe, VoltCore and NeonVerse JuanFi portals, follow the ESP8266 wireless setup videos, then download with a Ko-fi donation of any amount.",
 				badge: "J",
-				icon: "/juanfi-portal-logo.webp",
+				icon: assets.tools.juanfiPortal.icon,
 			},
 		],
 	},

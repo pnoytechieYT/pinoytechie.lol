@@ -1,5 +1,6 @@
 ---
 import { siteData } from "@/data/site";
+import { assets } from "@/data/assets";
 import { abs, baseGraph } from "@/lib/seo";
 // The main font is preloaded so text appears without a flash (better LCP / CLS).
 import groteskUrl from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
@@ -62,8 +63,8 @@ const robots = noindex
 	<meta name="theme-color" content="#ffea00" />
 	<meta name="color-scheme" content="light" />
 	<link rel="icon" href="/favicon.ico" sizes="48x48" />
-	<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-	<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+	<link rel="icon" type="image/png" sizes="32x32" href={assets.icons.favicon32} />
+	<link rel="icon" type="image/png" sizes="192x192" href={assets.icons.icon192} />
 	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 	<link rel="manifest" href="/site.webmanifest" />
 

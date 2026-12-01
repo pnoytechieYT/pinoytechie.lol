@@ -1,6 +1,8 @@
 ---
 import ToolLayout from "@/layouts/ToolLayout.astro";
-import { portal } from "@/data/portal";
+import TextLink from "@/components/ui/TextLink.astro";
+import { portal } from "@/data/juanfi-portal";
+import { assets } from "@/data/assets";
 ---
 
 <ToolLayout
@@ -20,7 +22,7 @@ import { portal } from "@/data/portal";
 
 		<div id="ready" hidden class="nb-card overflow-hidden bg-white">
 			<div class="space-y-4 p-4 sm:space-y-5 sm:p-6">
-				<img src="/images/thank-you.gif" alt="Thanks for your support" width="200" height="200" class="mx-auto -my-1 h-32 w-32 sm:h-44 sm:w-44" />
+				<img src={assets.animations.thankYou} alt="Thanks for your support" width="200" height="200" class="mx-auto -my-1 h-32 w-32 sm:h-44 sm:w-44" />
 
 				<!-- Countdown -->
 				<div id="timer" class="rounded-md border-[3px] border-ink bg-cream p-3 shadow-hard-sm sm:p-4">
@@ -48,7 +50,7 @@ import { portal } from "@/data/portal";
 				</div>
 
 				<p class="text-center text-sm font-medium text-body">
-					Need help? <a href={portal.contactPath} class="font-bold text-flame-dark underline decoration-2 underline-offset-4 hover:bg-sun hover:text-ink">Contact us</a>
+					Need help? <TextLink href={portal.contactPath}>Contact us</TextLink>
 				</p>
 			</div>
 		</div>
@@ -70,28 +72,26 @@ import { portal } from "@/data/portal";
 </ToolLayout>
 
 <script>
+	import { copyText, flashLabel } from "@/lib/clipboard";
+	import { safeSession } from "@/lib/safe-storage";
+	import { JUANFI_KEYS, formatCountdown } from "@/lib/juanfi-donation";
+
 	const root = document.querySelector<HTMLElement>("#thanks")!;
 	const api = root.dataset.api ?? "";
-	const KEY = "jf-token";
 	const $ = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
 	const show = (id: string) => {
 		for (const k of ["loading", "ready", "bad"]) $(k).hidden = k !== id;
 	};
-	const store = {
-		get: () => { try { return sessionStorage.getItem(KEY); } catch { return null; } },
-		set: (v: string) => { try { sessionStorage.setItem(KEY, v); } catch {} },
-		clear: () => { try { sessionStorage.removeItem(KEY); } catch {} },
-	};
 
 	// The token arrives in the #hash from the tool page. Keep a copy for this tab only, so a refresh does not lose it.
 	const fromHash = new URLSearchParams(location.hash.slice(1)).get("t");
-	if (fromHash) store.set(fromHash);
-	const token = fromHash || store.get();
+	if (fromHash) safeSession.set(JUANFI_KEYS.token, fromHash);
+	const token = fromHash || safeSession.get(JUANFI_KEYS.token);
 	// Remove the token from the address bar and history right away.
 	history.replaceState(null, "", location.pathname);
 
 	function expired() {
-		store.clear();
+		safeSession.remove(JUANFI_KEYS.token);
 		$<HTMLAnchorElement>("dl").removeAttribute("href");
 		$("bad-tag").textContent = "Link expired";
 		$("bad-title").textContent = "This link has expired.";
@@ -99,17 +99,12 @@ import { portal } from "@/data/portal";
 		show("bad");
 	}
 
-	const fmt = (ms: number) => {
-		const s = Math.max(0, Math.ceil(ms / 1000));
-		return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-	};
-
 	(async () => {
 		if (!token) return show("bad");
 		try {
 			const res = await fetch(`${api}/api/session?token=${encodeURIComponent(token)}`, { credentials: "include", cache: "no-store" });
 			if (!res.ok) {
-				store.clear();
+				safeSession.remove(JUANFI_KEYS.token);
 				return show("bad");
 			}
 			const data = await res.json();
@@ -121,11 +116,9 @@ import { portal } from "@/data/portal";
 				pw.textContent = shown ? data.password : "••••••••••••";
 				(e.currentTarget as HTMLElement).textContent = shown ? "Hide" : "Show";
 			});
-			$("pw-copy").addEventListener("click", (e) => {
-				navigator.clipboard?.writeText(data.password);
-				const b = e.currentTarget as HTMLElement;
-				b.textContent = "Copied!";
-				setTimeout(() => (b.textContent = "Copy"), 1500);
+			$("pw-copy").addEventListener("click", async (e) => {
+				await copyText(data.password);
+				flashLabel(e.currentTarget as HTMLElement, "Copied!");
 			});
 
 			// Count down from the server's remaining seconds (falls back to the expiry time) so the device clock does not matter.
@@ -144,7 +137,7 @@ import { portal } from "@/data/portal";
 					clearInterval(iv);
 					return expired();
 				}
-				count.textContent = fmt(left);
+				count.textContent = formatCountdown(left);
 				bar.style.width = `${Math.min(100, (left / total) * 100)}%`;
 				if (!warned && left <= 5 * 60 * 1000) {
 					warned = true;

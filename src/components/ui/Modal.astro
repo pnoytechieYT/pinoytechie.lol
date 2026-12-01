@@ -1,0 +1,60 @@
+---
+/**
+ * Standard pop-up window (native <dialog>) with a title, a short description and a close button.
+ * Open it from any element with `data-modal-open="<id>"`. Behaviour: the page behind does not scroll,
+ * clicking outside only gives a small bump (the X button and Esc close it), and it fires a
+ * `modal:open` event on the dialog after it opens, so a feature can start its own work.
+ *
+ *   <button data-modal-open="my-modal">Open</button>
+ *   <Modal id="my-modal" title="Hello" description="Optional line under the title">...</Modal>
+ */
+interface Props extends astroHTML.JSX.DialogHTMLAttributes {
+	id: string;
+	title: string;
+	description?: string;
+}
+const { id, title, description, ...rest } = Astro.props;
+---
+
+<dialog
+	{...rest}
+	id={id}
+	data-modal
+	aria-labelledby={`${id}-title`}
+	class="nb-card m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-[30rem] overflow-y-auto overscroll-contain bg-white p-0 backdrop:bg-ink/70">
+	<div class="space-y-4 p-4 sm:space-y-5 sm:p-6">
+		<div class="flex items-start justify-between gap-3">
+			<div class="min-w-0">
+				<h2 id={`${id}-title`} class="text-lg font-bold tracking-tight text-ink sm:text-xl">{title}</h2>
+				{description && <p class="mt-1 text-sm font-medium leading-snug text-body">{description}</p>}
+			</div>
+			<button type="button" data-modal-close class="grid h-10 w-10 shrink-0 place-items-center rounded-md border-2 border-ink font-bold hover:bg-sun" aria-label="Close">✕</button>
+		</div>
+		<slot />
+	</div>
+</dialog>
+
+<script>
+	// Keep the page behind the window from scrolling while it is open.
+	const lock = (on: boolean) => document.documentElement.classList.toggle("overflow-hidden", on);
+
+	document.querySelectorAll<HTMLDialogElement>("dialog[data-modal]").forEach((dlg) => {
+		document.querySelectorAll(`[data-modal-open="${dlg.id}"]`).forEach((b) =>
+			b.addEventListener("click", () => {
+				dlg.showModal();
+				lock(true);
+				dlg.dispatchEvent(new CustomEvent("modal:open"));
+			}),
+		);
+		dlg.querySelector("[data-modal-close]")?.addEventListener("click", () => dlg.close());
+		// Static backdrop: clicking outside does not close the window, it only gives a small bump.
+		dlg.addEventListener("click", (e) => {
+			if (e.target !== dlg) return;
+			dlg.classList.remove("nb-bump");
+			void dlg.offsetWidth;
+			dlg.classList.add("nb-bump");
+		});
+		dlg.addEventListener("animationend", () => dlg.classList.remove("nb-bump"));
+		dlg.addEventListener("close", () => lock(false));
+	});
+</script>

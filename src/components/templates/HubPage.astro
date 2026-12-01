@@ -1,8 +1,8 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import PageHero from "@/components/PageHero.astro";
-import CategoryCard from "@/components/CategoryCard.astro";
-import PostListing from "@/components/PostListing.astro";
+import PageHero from "@/components/layout/PageHero.astro";
+import CategoryCard from "@/components/blog/CategoryCard.astro";
+import PostListing from "@/components/blog/PostListing.astro";
 import { siteData } from "@/data/site";
 import { getCategoryGroups, getPosts, getTags } from "@/lib/posts";
 import { paginate, pageUrl } from "@/lib/pagination";

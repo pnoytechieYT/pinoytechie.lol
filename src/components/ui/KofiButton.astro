@@ -1,5 +1,6 @@
 ---
 import { siteData } from "@/data/site";
+import { assets } from "@/data/assets";
 
 interface Props {
 	/** "dark" for the black footer, "light" for normal pages */
@@ -23,7 +24,7 @@ const { kofi } = siteData.social;
 					: "border-ink bg-white !text-ink shadow-hard-sm",
 				extra,
 			]}>
-			<img src="/kofi.webp" alt="" width="44" height="44" class="h-11 w-11 shrink-0" loading="lazy" decoding="async" />
+			<img src={assets.social.kofi} alt="" width="44" height="44" class="h-11 w-11 shrink-0" loading="lazy" decoding="async" />
 			<span class="leading-tight">
 				Support us on Ko-fi
 				<span class="block text-xs font-medium">Buy Pinoy Techie a coffee ↗</span>

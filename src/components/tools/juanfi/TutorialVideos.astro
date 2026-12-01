@@ -1,0 +1,18 @@
+---
+import YouTubeEmbed from "@/components/media/YouTubeEmbed.astro";
+import { tutorials } from "@/data/juanfi-portal";
+---
+
+<div class="mt-6 grid gap-6 sm:grid-cols-2">
+	{
+		tutorials.map((t) => (
+			<figure class="min-w-0">
+				<YouTubeEmbed id={t.id} title={t.title} class="!shadow-hard-sm" />
+				<figcaption class="mt-3">
+					<p class="font-mono text-xs font-bold uppercase text-muted">Part {t.part}</p>
+					<p class="text-sm font-bold leading-snug text-ink">{t.short}</p>
+				</figcaption>
+			</figure>
+		))
+	}
+</div>

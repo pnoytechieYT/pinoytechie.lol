@@ -1,7 +1,8 @@
 ---
 import PageLayout from "@/layouts/PageLayout.astro";
 import { siteData } from "@/data/site";
-import KofiButton from "@/components/KofiButton.astro";
+import KofiButton from "@/components/ui/KofiButton.astro";
+import TextLink from "@/components/ui/TextLink.astro";
 
 const { social, name } = siteData;
 ---
@@ -22,7 +23,7 @@ const { social, name } = siteData;
 						social.email && (
 							<li>
 								<p class="nb-eyebrow text-muted">Email</p>
-								<a class="break-all text-base font-bold text-flame-dark underline decoration-2 underline-offset-4 hover:bg-sun hover:text-ink sm:text-lg" href={`mailto:${social.email}`}>{social.email}</a>
+								<TextLink class="break-all text-base sm:text-lg" href={`mailto:${social.email}`}>{social.email}</TextLink>
 							</li>
 						)
 					}
@@ -30,9 +31,9 @@ const { social, name } = siteData;
 						social.youtube && (
 							<li>
 								<p class="nb-eyebrow text-muted">YouTube</p>
-								<a class="text-lg font-bold text-flame-dark underline decoration-2 underline-offset-4 hover:bg-sun hover:text-ink" href={social.youtube} target="_blank" rel="noopener noreferrer">
+								<TextLink class="text-lg" href={social.youtube} external>
 									{social.youtube.replace("https://www.", "")}
-								</a>
+								</TextLink>
 								<p class="mt-1 text-sm font-medium text-muted">Leave a comment or message us there.</p>
 							</li>
 						)

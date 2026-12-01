@@ -1,0 +1,19 @@
+---
+/**
+ * A page section with the standard big heading. Put the heading in the `title` slot (it may contain
+ * <span class="hl">highlighted</span> words). Give it an `id` to make it a jump target for "On this page".
+ *
+ *   <ContentSection id="videos"><Fragment slot="title">Setup <span class="hl">videos</span></Fragment> ... </ContentSection>
+ */
+interface Props {
+	id?: string;
+	/** id of the heading (defaults to `<id>-title`) */
+	titleId?: string;
+}
+const { id, titleId = id ? `${id}-title` : undefined } = Astro.props;
+---
+
+<section id={id} class:list={[id && "scroll-mt-24"]} aria-labelledby={titleId}>
+	<h2 id={titleId} class="scroll-mt-24 text-2xl font-bold tracking-tight text-ink md:text-3xl"><slot name="title" /></h2>
+	<slot />
+</section>

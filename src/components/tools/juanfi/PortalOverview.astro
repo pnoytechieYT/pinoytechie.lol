@@ -1,0 +1,29 @@
+---
+/** The two screens every JuanFi portal has (Home and Status), as two small info boxes. */
+const screens = [
+	{
+		label: "Home",
+		state: "Not connected",
+		points: ['Red "Disconnected" badge and a timer at zero', "Insert Coin, or Resume if the customer has paused time", "Promo Rates and a voucher box"],
+	},
+	{
+		label: "Status",
+		state: "Connected",
+		points: ['Green "Connected" badge and the time left', "Pause Time and Extend Time", "Promo Rates and a voucher box"],
+	},
+];
+---
+
+<div class="mt-5 grid gap-4 sm:grid-cols-2">
+	{
+		screens.map((s) => (
+			<div class="rounded-md border-[3px] border-ink bg-white p-4">
+				<p class="nb-eyebrow">{s.label}</p>
+				<p class="mt-1 text-sm font-bold text-ink">{s.state}</p>
+				<ul class="mt-2 list-disc space-y-1 pl-5 text-sm font-medium leading-snug text-body">
+					{s.points.map((p) => <li>{p}</li>)}
+				</ul>
+			</div>
+		))
+	}
+</div>

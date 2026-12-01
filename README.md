@@ -68,14 +68,16 @@ GitHub pauses scheduled workflows in a public repo after 60 days with no commits
 | Videos (add, feature, categorize) | `src/data/videos.ts` |
 | Markdown plugins (callouts, tables, anchors, code blocks) | `src/plugins/markdown.mjs`, config in `astro.config.mjs` |
 | Colors and article typography | `src/styles/global.css` |
-| Page `<head>`, Open Graph, JSON-LD | `src/components/Seo.astro`, `src/lib/seo.ts` |
+| Page `<head>`, Open Graph, JSON-LD | `src/components/seo/Seo.astro`, `src/lib/seo.ts` |
 | Post loading, folders and scheduling logic | `src/lib/posts.ts` |
 | Guide topics (one per folder in `src/posts/`) | `src/data/categories.ts` |
 | Home page sections | `src/components/sections/` |
+| Reusable components | `src/components/`: `layout/` (header, footer, hero, breadcrumbs), `seo/`, `ui/` (buttons, links, inputs, modal, table of contents, section), `media/` (YouTube, Shorts), `blog/` (post cards, listing, pagination, tags, author), `tools/` (tool card, `tools/juanfi/` for the JuanFi page), `sections/` (home), `templates/` (blog hub, category and tag pages) |
+| Browser helpers (copy to clipboard, safe sessionStorage, JuanFi donation checks) | `src/lib/clipboard.ts`, `src/lib/safe-storage.ts`, `src/lib/juanfi-donation.ts` |
 | Pages | `src/pages/` (about, contact, videos, shorts, search, disclosure, privacy-policy, terms, blog, tools) |
-| Logo and icons | `public/logo*.png`, `public/icon-*.png`, `public/favicon.ico`, `public/og-default.png` |
-| Tools section (nav dropdown "Tools" and the /tools/ page, grouped like the guides) | `src/data/tools.ts`: one entry per tool (name, link, description, optional icon in `public/`), the page itself goes in `src/pages/tools/` and is wrapped in `<ToolLayout href="...">` (`src/layouts/ToolLayout.astro`), which adds the breadcrumb and icon by itself |
-| Ko-fi button (footer, About, Contact) | `src/components/KofiButton.astro`, link in `social.kofi`, animated sticker `public/kofi.webp` |
+| Every image path (logos, icons, badges, screenshots) | `src/data/assets.ts`. The files are in `public/images/` (`brand/`, `icons/`, `logos/`, `badges/`, `social/`, `animations/`, `tools/<tool>/`). `favicon.ico` and `apple-touch-icon.png` stay in the `public/` root |
+| Tools section (nav dropdown "Tools" and the /tools/ page, grouped like the guides) | `src/data/tools.ts`: one entry per tool (name, link, description, optional icon in `public/images/tools/<tool>/`), the page itself goes in `src/pages/tools/` and is wrapped in `<ToolLayout href="...">` (`src/layouts/ToolLayout.astro`), which adds the breadcrumb and icon by itself |
+| Ko-fi button (footer, About, Contact) | `src/components/ui/KofiButton.astro`, link in `social.kofi`, animated sticker `public/images/social/kofi.webp` |
 
 ## Routine updates
 

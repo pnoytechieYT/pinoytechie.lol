@@ -1,0 +1,38 @@
+---
+import type { PortalDesign } from "@/data/juanfi-portal";
+import { assets } from "@/data/assets";
+
+interface Props {
+	design: PortalDesign;
+}
+const { design: d } = Astro.props;
+const screens = [
+	{ screen: "home", alt: "home screen: Disconnected, with Insert Coin and Promo Rates buttons", caption: "Home · not connected" },
+	{ screen: "status", alt: "status screen: Connected, with Pause Time and Extend Time buttons", caption: "Status · connected" },
+] as const;
+---
+
+<div id={d.id} class="nb-card scroll-mt-24 bg-white p-5 sm:p-6">
+	<h3 class="text-xl font-bold tracking-tight text-ink sm:text-2xl">{d.name}</h3>
+	<p class="mt-1 max-w-xl text-sm font-medium leading-relaxed text-body sm:text-base">{d.tagline}</p>
+	<div class="mt-3 flex flex-wrap gap-2">
+		{d.look.map((t) => <span class="nb-tag nb-tag-white">{t}</span>)}
+	</div>
+	<div class={`mt-5 grid grid-cols-2 gap-4 rounded-md border-[3px] border-ink p-4 sm:gap-8 sm:p-5 ${d.tone}`}>
+		{
+			screens.map((s) => (
+				<figure>
+					<img
+						src={assets.tools.juanfiPortal.screen(d.id, s.screen)}
+						alt={`${d.name} portal ${s.alt}`}
+						width="361"
+						height="748"
+						loading="lazy"
+						decoding="async"
+						class="mx-auto h-auto w-full max-w-[13rem]" />
+					<figcaption class="mt-3 text-center font-mono text-xs font-bold uppercase text-ink">{s.caption}</figcaption>
+				</figure>
+			))
+		}
+	</div>
+</div>
