@@ -1,20 +1,29 @@
 ---
+/**
+ * The thank-you / download page of a donate-to-download tool, built from the tool's config.
+ * It shows the countdown, the download button and the file password. Not indexed by search engines.
+ */
 import ToolLayout from "@/layouts/ToolLayout.astro";
 import TextLink from "@/components/ui/TextLink.astro";
-import { portal } from "@/data/juanfi-portal";
+import { donationSettings, thanksPath, toolPath, type DonationTool } from "@/data/donations";
 import { assets } from "@/data/assets";
+
+interface Props {
+	tool: DonationTool;
+}
+const { tool } = Astro.props;
 ---
 
 <ToolLayout
-	href="/tools/juanfi-portal/"
-	subPage={{ name: "Donation received", path: portal.thanksPath }}
-	title="Thank you (JuanFi Portal)"
+	href={toolPath(tool)}
+	subPage={{ name: "Donation received", path: thanksPath(tool) }}
+	title={`Thank you (${tool.name})`}
 	heading="Thank you!"
-	description="Your JuanFi Portal download."
+	description={`Your ${tool.name} download.`}
 	lead="This page works on this device only. Please don't share the file or the password."
 	noindex
 	prose={false}>
-	<div id="thanks" data-api={portal.api} data-contact={portal.contactPath} class="mx-auto max-w-xl">
+	<div id="thanks" data-api={donationSettings.api} data-contact={donationSettings.contactPath} data-product={tool.slug} class="mx-auto max-w-xl">
 		<div id="loading" class="nb-card flex items-center gap-3 bg-white p-6 font-bold text-ink">
 			<span aria-hidden="true" class="block h-5 w-5 shrink-0 animate-spin rounded-full border-[3px] border-ink border-t-transparent"></span>
 			Checking your link...
@@ -36,7 +45,7 @@ import { assets } from "@/data/assets";
 					<p id="count-note" class="mt-2 text-xs font-medium leading-snug text-muted sm:text-sm">Refreshing this page is fine. The countdown keeps going.</p>
 				</div>
 
-				<a id="dl" href="#" class="nb-btn w-full !py-3.5 text-base !no-underline">Download JuanFi Portal (ZIP) ↓</a>
+				<a id="dl" href="#" class="nb-btn w-full !py-3.5 text-base !no-underline">Download {tool.name} ({tool.fileKind}) ↓</a>
 
 				<div class="space-y-2 rounded-md border-2 border-ink bg-cream p-3 sm:p-4">
 					<p class="nb-eyebrow text-muted">ZIP password</p>
@@ -50,7 +59,7 @@ import { assets } from "@/data/assets";
 				</div>
 
 				<p class="text-center text-sm font-medium text-body">
-					Need help? <TextLink href={portal.contactPath}>Contact us</TextLink>
+					Need help? <TextLink href={donationSettings.contactPath}>Contact us</TextLink>
 				</p>
 			</div>
 		</div>
@@ -63,8 +72,8 @@ import { assets } from "@/data/assets";
 				<p id="bad-title" class="text-lg font-bold text-ink">This link is not valid anymore.</p>
 				<p id="bad-text" class="font-medium text-body">It may have expired, or it was opened on another device. Donations can claim a new link from the tool page.</p>
 				<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-					<a href="/tools/juanfi-portal/" class="nb-btn !no-underline">Back to JuanFi Portal</a>
-					<a href={portal.contactPath} class="nb-btn nb-btn-white !no-underline">Contact us</a>
+					<a href={toolPath(tool)} class="nb-btn !no-underline">Back to {tool.name}</a>
+					<a href={donationSettings.contactPath} class="nb-btn nb-btn-white !no-underline">Contact us</a>
 				</div>
 			</div>
 		</div>
@@ -74,10 +83,11 @@ import { assets } from "@/data/assets";
 <script>
 	import { copyText, flashLabel } from "@/lib/clipboard";
 	import { safeSession } from "@/lib/safe-storage";
-	import { JUANFI_KEYS, formatCountdown } from "@/lib/juanfi-donation";
+	import { donationKeys, formatCountdown } from "@/lib/donation";
 
 	const root = document.querySelector<HTMLElement>("#thanks")!;
 	const api = root.dataset.api ?? "";
+	const tokenKey = donationKeys(root.dataset.product ?? "").token;
 	const $ = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
 	const show = (id: string) => {
 		for (const k of ["loading", "ready", "bad"]) $(k).hidden = k !== id;
@@ -85,13 +95,13 @@ import { assets } from "@/data/assets";
 
 	// The token arrives in the #hash from the tool page. Keep a copy for this tab only, so a refresh does not lose it.
 	const fromHash = new URLSearchParams(location.hash.slice(1)).get("t");
-	if (fromHash) safeSession.set(JUANFI_KEYS.token, fromHash);
-	const token = fromHash || safeSession.get(JUANFI_KEYS.token);
+	if (fromHash) safeSession.set(tokenKey, fromHash);
+	const token = fromHash || safeSession.get(tokenKey);
 	// Remove the token from the address bar and history right away.
 	history.replaceState(null, "", location.pathname);
 
 	function expired() {
-		safeSession.remove(JUANFI_KEYS.token);
+		safeSession.remove(tokenKey);
 		$<HTMLAnchorElement>("dl").removeAttribute("href");
 		$("bad-tag").textContent = "Link expired";
 		$("bad-title").textContent = "This link has expired.";
@@ -104,7 +114,7 @@ import { assets } from "@/data/assets";
 		try {
 			const res = await fetch(`${api}/api/session?token=${encodeURIComponent(token)}`, { credentials: "include", cache: "no-store" });
 			if (!res.ok) {
-				safeSession.remove(JUANFI_KEYS.token);
+				safeSession.remove(tokenKey);
 				return show("bad");
 			}
 			const data = await res.json();

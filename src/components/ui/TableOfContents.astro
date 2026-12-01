@@ -4,11 +4,8 @@
  * sub-entry. The script highlights the entry of the section being read. Used by guides and tool pages.
  * Pass `class` for layout (e.g. "hidden lg:block" or a grid column).
  */
-export interface TocItem {
-	id: string;
-	label: string;
-	depth?: 2 | 3;
-}
+import type { TocItem } from "@/lib/toc";
+
 interface Props {
 	items: TocItem[];
 	class?: string;

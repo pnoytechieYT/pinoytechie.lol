@@ -1,0 +1,16 @@
+---
+/**
+ * The thank-you / download page of every donate-to-download tool, generated from src/data/donations/.
+ * /tools/<slug>/thanks/  (not indexed, not in the sitemap)
+ */
+import DonationThanksPage from "@/components/tools/donation/DonationThanksPage.astro";
+import { donationTools, type DonationTool } from "@/data/donations";
+
+export function getStaticPaths() {
+	return donationTools.map((tool) => ({ params: { slug: tool.slug }, props: { tool } }));
+}
+
+const { tool } = Astro.props as { tool: DonationTool };
+---
+
+<DonationThanksPage tool={tool} />

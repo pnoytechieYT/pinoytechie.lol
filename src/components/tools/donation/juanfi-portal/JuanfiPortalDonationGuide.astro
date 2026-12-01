@@ -1,0 +1,53 @@
+---
+/** The guide content of the JuanFi Portal tool page (left column). Everything around it is shared. */
+import ContentSection from "@/components/ui/ContentSection.astro";
+import TextLink from "@/components/ui/TextLink.astro";
+import PortalOverview from "./PortalOverview.astro";
+import PortalDesignCard from "./PortalDesignCard.astro";
+import TutorialVideos from "./TutorialVideos.astro";
+import { portalDesigns, officialDocs } from "@/data/donations/juanfi-portal-donation";
+---
+
+<ContentSection titleId="intro-title">
+	<Fragment slot="title">What is the JuanFi portal?</Fragment>
+	<p class="mt-4 max-w-2xl font-medium leading-relaxed text-body">
+		<TextLink href={officialDocs.repo} external>JuanFi</TextLink>
+		is an open-source coinslot system for MikroTik hotspots (piso wifi). The portal is the page your customers see when they connect to your wifi: how much time is left, a button to insert a coin, the promo rates and a voucher box.
+	</p>
+	<p class="mt-3 max-w-2xl font-medium leading-relaxed text-body">
+		Below are three portal designs, the video series for the ESP8266 wireless-based build, and the official JuanFi documentation.
+	</p>
+</ContentSection>
+
+<ContentSection id="portals">
+	<Fragment slot="title">The <span class="hl">portals</span></Fragment>
+	<p class="mt-4 max-w-2xl font-medium leading-relaxed text-body">All three work the same way. Only the look is different. Each one has two screens:</p>
+	<PortalOverview />
+	<p class="mt-4 max-w-2xl text-sm font-medium leading-relaxed text-muted">
+		Each portal also shows the customer's IP and MAC (MikroTik fills these in) and a scrolling tip about the Clear Cache button.
+	</p>
+	<div class="mt-8 space-y-8">
+		{portalDesigns.map((d) => <PortalDesignCard design={d} />)}
+	</div>
+</ContentSection>
+
+<ContentSection id="videos">
+	<Fragment slot="title">ESP8266 <span class="hl">wireless setup</span></Fragment>
+	<p class="mt-4 max-w-2xl font-medium leading-relaxed text-body">
+		In the wireless-based build, the ESP8266 NodeMCU (the coinslot controller) connects to your MikroTik over wifi. The ESP8266 wireless-based connection diagram was made by Pinoy Techie. Follow the parts in order:
+	</p>
+	<TutorialVideos />
+</ContentSection>
+
+<ContentSection id="docs">
+	<Fragment slot="title">Official <span class="hl">documentation</span></Fragment>
+	<div class="nb-card mt-5 space-y-4 bg-white p-5 sm:p-6">
+		<p class="font-medium leading-relaxed text-body">
+			JuanFi is made by its own developer, not by Pinoy Techie. The official repository has the full details: flashing files, the MikroTik scripts, the admin panel settings and the hardware list for wireless and LAN builds.
+		</p>
+		<div class="flex flex-wrap gap-3">
+			<a href={officialDocs.repo} target="_blank" rel="noopener noreferrer" class="nb-btn !no-underline">JuanFi on GitHub ↗</a>
+			<a href={officialDocs.website} target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn-white !no-underline">Official website ↗</a>
+		</div>
+	</div>
+</ContentSection>

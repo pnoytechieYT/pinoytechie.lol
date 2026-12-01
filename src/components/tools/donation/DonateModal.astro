@@ -2,12 +2,17 @@
 import Modal from "@/components/ui/Modal.astro";
 import TextInput from "@/components/ui/TextInput.astro";
 import TextLink from "@/components/ui/TextLink.astro";
-import { portal } from "@/data/juanfi-portal";
+import { donationSettings, thanksPath, type DonationTool } from "@/data/donations";
 import { assets } from "@/data/assets";
 import { siteData } from "@/data/site";
+
+interface Props {
+	tool: DonationTool;
+}
+const { tool } = Astro.props;
 ---
 
-<Modal id="donate-modal" title="Donate to download" description="Any amount works. Your donation keeps new tools coming." data-api={portal.api} data-thanks={portal.thanksPath}>
+<Modal id="donate-modal" title="Donate to download" description="Any amount works. Your donation keeps new tools coming." data-api={donationSettings.api} data-thanks={thanksPath(tool)} data-product={tool.slug} data-prefix={tool.prefix}>
 	<div id="jf-alert" role="status" aria-live="polite" class="flex items-center gap-3 rounded-md border-2 border-ink bg-sun-soft p-3">
 		<img id="jf-spin" src={assets.animations.walkingHeart} alt="" width="50" height="60" class="h-12 w-auto shrink-0 sm:h-14" />
 		<p id="jf-wait" class="min-w-0 text-sm font-bold leading-snug text-ink">Keep this window open. Checking for your donation... It can take up to a minute.</p>
@@ -16,7 +21,7 @@ import { siteData } from "@/data/site";
 	<div class="rounded-md border-[3px] border-ink bg-cream p-3 shadow-hard-sm sm:p-4">
 		<p class="nb-eyebrow text-muted">Your Ko-fi code</p>
 		<div class="mt-2 flex items-stretch gap-2">
-			<code id="jf-code" class="flex min-w-0 flex-1 items-center justify-center rounded-md border-2 border-ink bg-white px-2 py-2 font-mono text-lg font-bold tracking-wider text-ink sm:text-xl">JF-......</code>
+			<code id="jf-code" class="flex min-w-0 flex-1 items-center justify-center rounded-md border-2 border-ink bg-white px-2 py-2 font-mono text-lg font-bold tracking-wider text-ink sm:text-xl">{tool.prefix}-......</code>
 			<button type="button" id="jf-copy" class="nb-btn nb-btn-white nb-btn-sm shrink-0">Copy</button>
 		</div>
 		<p class="mt-2 text-xs font-medium leading-snug text-body sm:text-sm">Paste it in your Ko-fi message. It helps if your Ko-fi email is different.</p>
@@ -36,19 +41,22 @@ import { siteData } from "@/data/site";
 	</details>
 
 	<p class="text-center text-sm font-medium text-body">
-		Need help? <TextLink href={portal.contactPath} external>Contact us ↗</TextLink>
+		Need help? <TextLink href={donationSettings.contactPath} external>Contact us ↗</TextLink>
 	</p>
 </Modal>
 
 <script>
 	import { copyText, flashLabel } from "@/lib/clipboard";
 	import { safeSession } from "@/lib/safe-storage";
-	import { JUANFI_KEYS, claimDonation, getDonationCode } from "@/lib/juanfi-donation";
+	import { claimDonation, donationKeys, getDonationCode } from "@/lib/donation";
 
 	const dlg = document.querySelector<HTMLDialogElement>("#donate-modal");
 	if (dlg) {
 		const api = dlg.dataset.api ?? "";
 		const thanks = dlg.dataset.thanks ?? "/";
+		const product = dlg.dataset.product ?? "";
+		const prefix = dlg.dataset.prefix ?? "";
+		const keys = donationKeys(product);
 		const codeEl = dlg.querySelector<HTMLElement>("#jf-code")!;
 		const emailEl = dlg.querySelector<HTMLInputElement>("#jf-email")!;
 		const claimBtn = dlg.querySelector<HTMLButtonElement>("#jf-claim")!;
@@ -58,7 +66,7 @@ import { siteData } from "@/data/site";
 		const alertEl = dlg.querySelector<HTMLElement>("#jf-alert")!;
 		const spinEl = dlg.querySelector<HTMLElement>("#jf-spin")!;
 
-		const code = getDonationCode();
+		const code = getDonationCode(product, prefix);
 		codeEl.textContent = code;
 		copyBtn?.addEventListener("click", async () => {
 			await copyText(code);
@@ -80,7 +88,7 @@ import { siteData } from "@/data/site";
 		function startWaiting() {
 			clearTimeout(timer);
 			// This tab already has a download link: go back to it (the page checks it is still valid) instead of using up another one.
-			if (safeSession.get(JUANFI_KEYS.token)) {
+			if (safeSession.get(keys.token)) {
 				location.href = thanks;
 				return;
 			}
@@ -89,7 +97,7 @@ import { siteData } from "@/data/site";
 			const tick = async () => {
 				if (!dlg!.open) return;
 				try {
-					const r = await claimDonation(api, thanks, code);
+					const r = await claimDonation({ api, product, thanksPath: thanks, code });
 					if (r === "ready") { setWait("Donation found! Opening your download...", "ok"); return; }
 					if (r !== "pending") { setWait(r, "error"); return; }
 				} catch {}
@@ -107,7 +115,7 @@ import { siteData } from "@/data/site";
 			claimBtn.disabled = true;
 			statusEl.textContent = "Checking...";
 			try {
-				const r = await claimDonation(api, thanks, code, email);
+				const r = await claimDonation({ api, product, thanksPath: thanks, code, email });
 				statusEl.textContent = r === "ready" ? "Found! Opening your download..." : r === "pending" ? "Not found yet. Ko-fi can take a minute, try again shortly." : r;
 			} catch {
 				statusEl.textContent = "Could not reach the server. Please try again.";

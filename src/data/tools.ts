@@ -4,8 +4,10 @@
  *
  * To add a tool: create its page in src/pages/tools/, then add one entry to a group below
  * (or add a new group). Nothing else needs editing.
+ * "Donate to download" tools are added automatically from src/data/donations/ (their `listing`).
  */
 import { assets } from "./assets";
+import { donationTools, toolPath } from "./donations";
 
 export interface Tool {
 	name: string;
@@ -22,7 +24,7 @@ export interface ToolGroup {
 	tools: Tool[];
 }
 
-export const toolGroups: ToolGroup[] = [
+const manualGroups: ToolGroup[] = [
 	{
 		label: "Banks & E-Wallets",
 		tools: [
@@ -35,19 +37,20 @@ export const toolGroups: ToolGroup[] = [
 			},
 		],
 	},
-	{
-		label: "Piso WiFi",
-		tools: [
-			{
-				name: "JuanFi Portal",
-				href: "/tools/juanfi-portal/",
-				description: "See the ClayVibe, VoltCore and NeonVerse JuanFi portals, follow the ESP8266 wireless setup videos, then download with a Ko-fi donation of any amount.",
-				badge: "J",
-				icon: assets.tools.juanfiPortal.icon,
-			},
-		],
-	},
 ];
+
+/** Puts each donation tool into the group named in its config (the group is created if it is new). */
+function addDonationTools(groups: ToolGroup[]): ToolGroup[] {
+	const all = groups.map((g) => ({ ...g, tools: [...g.tools] }));
+	for (const t of donationTools) {
+		let group = all.find((g) => g.label === t.listing.group);
+		if (!group) all.push((group = { label: t.listing.group, tools: [] }));
+		group.tools.push({ name: t.name, href: toolPath(t), description: t.listing.description, badge: t.listing.badge, icon: t.listing.icon });
+	}
+	return all;
+}
+
+export const toolGroups: ToolGroup[] = addDonationTools(manualGroups);
 
 /** The tool whose page lives at `href` (used by ToolLayout). Throws at build time if a tool page has no entry above. */
 export function getTool(href: string): Tool {

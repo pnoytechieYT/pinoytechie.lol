@@ -1,12 +1,17 @@
 /**
- * JuanFi Portal API (Cloudflare Worker).
+ * Pinoy Techie donate-to-download API (Cloudflare Worker). One worker serves many files ("products").
  *
  *   POST /kofi-webhook   Ko-fi tells us a donation arrived (checked with the verification token)
- *   POST /api/claim      donor gives email / code -> one-time token + device cookie
- *   GET  /api/session    token + cookie -> ZIP password and expiry
- *   GET  /api/download   token + cookie -> streams the ZIP (the real file URL never reaches the browser)
+ *   POST /api/claim      donor gives product + email / code -> one-time token + device cookie
+ *   GET  /api/session    token + cookie -> file password and expiry
+ *   GET  /api/download   token + cookie -> streams the file (the real file URL never reaches the browser)
  *
- * Storage: one Durable Object ("STORE"). Secrets (wrangler secret put): KOFI_TOKEN, ZIP_PASSWORD, HASH_SALT, optional FILE_AUTH.
+ * Products are listed in wrangler.toml `PRODUCTS` (id -> code prefix, file, download name). A donor's code looks
+ * like "<prefix>-XXXXXX", and that prefix tells us which product a Ko-fi donation is for.
+ *
+ * Storage: one Durable Object ("STORE").
+ * Secrets (wrangler secret put): KOFI_TOKEN, HASH_SALT, then per product ZIP_PASSWORD_<ID> (id in capitals, "-" as "_",
+ * e.g. ZIP_PASSWORD_JUANFI_PORTAL; the old shared ZIP_PASSWORD still works as the fallback) and optional FILE_AUTH_<ID> / FILE_AUTH.
  */
 import { DurableObject } from "cloudflare:workers";
 
@@ -45,8 +50,26 @@ const TOKEN_TTL = 30 * 60; // seconds a download link lives
 const DONATION_TTL = 24 * 60 * 60; // seconds a donation can be claimed
 const MAX_CLAIMS = 5; // new links per donation
 const MAX_DOWNLOADS = 2; // downloads per link
-const COOKIE = "__Host-jf_bind";
+const DEFAULT_PRODUCT = "juanfi-portal"; // what an older page that sends no product means
 const enc = new TextEncoder();
+
+/** The products this worker can hand out, from wrangler.toml. Falls back to the original single JuanFi product. */
+function getProducts(env) {
+	if (env.PRODUCTS) {
+		try {
+			return JSON.parse(env.PRODUCTS);
+		} catch {
+			console.log("PRODUCTS in wrangler.toml is not valid JSON");
+		}
+	}
+	return { [DEFAULT_PRODUCT]: { prefix: "JF", fileUrl: env.FILE_URL, r2Key: env.FILE_NAME, downloadName: "JuanFi-Portal.zip" } };
+}
+const secretName = (id) => id.toUpperCase().replace(/[^A-Z0-9]/g, "_");
+const passwordFor = (env, id) => env[`ZIP_PASSWORD_${secretName(id)}`] ?? env.ZIP_PASSWORD;
+const fileAuthFor = (env, id) => env[`FILE_AUTH_${secretName(id)}`] ?? env.FILE_AUTH;
+/** One cookie per product, so claiming a second product does not cancel the link of the first. */
+const cookieName = (id) => `__Host-bind-${id}`;
+const codePattern = (prefixes) => new RegExp(`(?:${prefixes.join("|")})-[A-Z0-9]{6}`);
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const sha256 = async (text) => new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(text)));
@@ -94,7 +117,7 @@ async function getSession(req, env, token) {
 	if (!token || token.length > 80) return null;
 	const t = await getJson(env, `t:${token}`);
 	if (!t || t.exp < Date.now()) return null;
-	const bind = readCookie(req, COOKIE);
+	const bind = readCookie(req, cookieName(t.product ?? DEFAULT_PRODUCT));
 	if (!bind || !(await safeEqual(await hash(env, bind), t.bindHash))) return null;
 	return t;
 }
@@ -123,8 +146,14 @@ async function webhook(req, env) {
 	const record = { claims: 0, ts: Date.now() };
 	await putJson(env, `d:${id}`, record, DONATION_TTL);
 	if (data.email) await putJson(env, `e:${await hash(env, String(data.email).trim().toLowerCase())}`, id, DONATION_TTL);
-	const code = String(data.message ?? "").toUpperCase().match(/JF-[A-Z0-9]{6}/)?.[0];
-	if (code) await putJson(env, `c:${code}`, id, DONATION_TTL);
+	const products = getProducts(env);
+	const code = String(data.message ?? "").toUpperCase().match(codePattern(Object.values(products).map((p) => p.prefix)))?.[0];
+	if (code) {
+		// The prefix of the code says which product this donation is for.
+		const productId = Object.keys(products).find((k) => code.startsWith(`${products[k].prefix}-`));
+		await putJson(env, `d:${id}`, { ...record, product: productId }, DONATION_TTL);
+		await putJson(env, `c:${code}`, id, DONATION_TTL);
+	}
 	console.log(`kofi webhook: saved ${id}, type ${data.type}, code in message: ${code ?? "none"}, email: ${data.email ? "yes" : "no"}`);
 	return new Response("ok");
 }
@@ -136,11 +165,14 @@ async function claim(req, env) {
 	} catch {
 		return json(req, env, { error: "bad", message: "Bad request." }, 400);
 	}
+	const productId = String(body.product ?? DEFAULT_PRODUCT);
+	const product = getProducts(env)[productId];
+	if (!product) return json(req, env, { error: "bad", message: "Unknown download." }, 400);
 	const email = String(body.email ?? "").trim().toLowerCase();
 	const code = String(body.code ?? "").trim().toUpperCase();
 	let id = null;
 	// The code is random and secret, so checking it needs no limit (the page asks every few seconds).
-	if (/^JF-[A-Z0-9]{6}$/.test(code)) id = await getJson(env, `c:${code}`);
+	if (new RegExp(`^${product.prefix}-[A-Z0-9]{6}$`).test(code)) id = await getJson(env, `c:${code}`);
 	if (!id && /^\S+@\S+\.\S+$/.test(email)) {
 		// Emails are guessable, so email tries are limited per IP.
 		const rlKey = `rl:${await hash(env, req.headers.get("CF-Connecting-IP") ?? "unknown")}`;
@@ -154,6 +186,9 @@ async function claim(req, env) {
 
 	const rec = await getJson(env, `d:${id}`);
 	if (!rec) return json(req, env, { status: "pending" });
+	// A donation is for one product. A donation found by email only (no code) is tied to the first product it is claimed for.
+	if (rec.product && rec.product !== productId) return json(req, env, { error: "other", message: "This donation is for a different download." }, 403);
+	rec.product = productId;
 	if (rec.claims >= MAX_CLAIMS) return json(req, env, { error: "used", message: "This donation already got its download links." }, 403);
 
 	// A new link replaces the previous one for the same donation.
@@ -161,13 +196,13 @@ async function claim(req, env) {
 	const token = rand();
 	const bind = rand();
 	const exp = Date.now() + TOKEN_TTL * 1000;
-	await putJson(env, `t:${token}`, { bindHash: await hash(env, bind), downloads: 0, exp }, TOKEN_TTL);
+	await putJson(env, `t:${token}`, { product: productId, bindHash: await hash(env, bind), downloads: 0, exp }, TOKEN_TTL);
 	rec.claims += 1;
 	rec.lastToken = token;
 	await putJson(env, `d:${id}`, rec, DONATION_TTL);
 
 	return json(req, env, { status: "ready", token }, 200, {
-		"Set-Cookie": `${COOKIE}=${bind}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${TOKEN_TTL}`,
+		"Set-Cookie": `${cookieName(productId)}=${bind}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${TOKEN_TTL}`,
 	});
 }
 
@@ -175,7 +210,7 @@ async function session(req, env, url) {
 	const t = await getSession(req, env, url.searchParams.get("token"));
 	if (!t) return json(req, env, { error: "invalid" }, 401);
 	// expiresIn lets the page count down from the server clock, so a wrong phone clock does not matter.
-	return json(req, env, { password: env.ZIP_PASSWORD, expiresAt: t.exp, expiresIn: Math.max(0, Math.round((t.exp - Date.now()) / 1000)), ttl: TOKEN_TTL });
+	return json(req, env, { password: passwordFor(env, t.product ?? DEFAULT_PRODUCT), expiresAt: t.exp, expiresIn: Math.max(0, Math.round((t.exp - Date.now()) / 1000)), ttl: TOKEN_TTL });
 }
 
 async function download(req, env, url) {
@@ -185,14 +220,19 @@ async function download(req, env, url) {
 	if (!t) return fail("This download link is not valid anymore.", 401);
 	if (t.downloads >= MAX_DOWNLOADS) return fail("This link has reached its download limit.", 403);
 
+	const productId = t.product ?? DEFAULT_PRODUCT;
+	const product = getProducts(env)[productId];
+	if (!product) return fail("File not found.", 404);
+
 	let body, size;
-	if (env.FILES) {
-		const obj = await env.FILES.get(env.FILE_NAME);
+	if (env.FILES && product.r2Key) {
+		const obj = await env.FILES.get(product.r2Key);
 		if (!obj) return fail("File not found.", 404);
 		body = obj.body;
 		size = obj.size;
 	} else {
-		const up = await fetch(env.FILE_URL, { headers: env.FILE_AUTH ? { Authorization: env.FILE_AUTH, "User-Agent": "juanfi-portal" } : { "User-Agent": "juanfi-portal" } });
+		const auth = fileAuthFor(env, productId);
+		const up = await fetch(product.fileUrl, { headers: auth ? { Authorization: auth, "User-Agent": "pinoytechie-downloads" } : { "User-Agent": "pinoytechie-downloads" } });
 		if (!up.ok) return fail("File is not available right now.", 502);
 		if ((up.headers.get("Content-Type") ?? "").includes("text/html")) return fail("File is not available right now.", 502);
 		body = up.body;
@@ -203,7 +243,7 @@ async function download(req, env, url) {
 	await putJson(env, `t:${token}`, t, (t.exp - Date.now()) / 1000);
 	const headers = {
 		"Content-Type": "application/zip",
-		"Content-Disposition": 'attachment; filename="JuanFi-Portal.zip"',
+		"Content-Disposition": `attachment; filename="${product.downloadName ?? `${productId}.zip`}"`,
 		"Cache-Control": "no-store",
 		"X-Robots-Tag": "noindex",
 	};

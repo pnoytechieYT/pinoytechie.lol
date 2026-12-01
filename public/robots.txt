@@ -1,6 +1,6 @@
 # Pinoy Techie: everything public is crawlable, including AI search crawlers.
 User-agent: *
 Allow: /
-Disallow: /tools/juanfi-portal/thanks/
+Disallow: /tools/*/thanks/
 
 Sitemap: https://pinoytechie.lol/sitemap-index.xml

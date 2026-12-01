@@ -1,3 +1,5 @@
+# Keep this name even though the worker now serves many files: renaming it would deploy a NEW worker
+# (empty storage, no secrets, and the api.pinoytechie.lol domain would clash with the old one).
 name = "juanfi-portal-api"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
@@ -7,10 +9,26 @@ routes = [{ pattern = "api.pinoytechie.lol", custom_domain = true }]
 
 [vars]
 ALLOWED_ORIGIN = "https://pinoytechie.lol"
-FILE_NAME = "3juanfi-portals-by-pinoy-techie.zip"
-# Used only if no R2 bucket is bound below. Prefer R2 (or a private repo + FILE_AUTH).
-FILE_URL = "https://drive.usercontent.google.com/download?id=19lshaSFjYvYDLThs2VKrlMX8-oRvGpxx&export=download&confirm=t"
 
+# Every file this worker can hand out after a donation. One entry per donate-to-download tool:
+#   key       = the tool's `slug` in src/data/donations/<slug>-donation.ts (also its page: /tools/<slug>/)
+#   prefix    = the tool's `prefix` there (2-4 capital letters, unique). Donor codes look like "<prefix>-K7M2QX".
+#   fileUrl   = where the file is (Google Drive link, private repo with FILE_AUTH_<ID>, ...). Never shown to visitors.
+#   r2Key     = optional: file name in the R2 bucket below. Used instead of fileUrl when the bucket is bound.
+#   downloadName = the file name the visitor's browser saves.
+# After adding an entry, also run: npx wrangler secret put ZIP_PASSWORD_<ID>   (ID in capitals, "-" as "_")
+PRODUCTS = '''
+{
+  "juanfi-portal": {
+    "prefix": "JF",
+    "fileUrl": "https://drive.usercontent.google.com/download?id=19lshaSFjYvYDLThs2VKrlMX8-oRvGpxx&export=download&confirm=t",
+    "r2Key": "3juanfi-portals-by-pinoy-techie.zip",
+    "downloadName": "JuanFi-Portal.zip"
+  }
+}
+'''
+
+# One R2 bucket can hold all the files (each product points to its file with `r2Key`).
 # [[r2_buckets]]
 # binding = "FILES"
 # bucket_name = "juanfi-portal"

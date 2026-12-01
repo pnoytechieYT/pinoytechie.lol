@@ -149,7 +149,7 @@ export default defineConfig({
 			// Tag archives are navigation aids, keep them out of the sitemap.
 			// Empty category pages are noindex, so they are kept out too.
 			filter: (page) => {
-				if (page.includes("/blog/tag/") || page.includes("/404") || page.endsWith("/search/") || page.endsWith("/juanfi-portal/thanks/")) return false;
+				if (page.includes("/blog/tag/") || page.includes("/404") || page.endsWith("/search/") || /\/tools\/[^/]+\/thanks\/$/.test(page)) return false;
 				const category = page.match(/\/blog\/category\/([^/]+)\//)?.[1];
 				return !category || liveCategories.has(category);
 			},

@@ -1,0 +1,16 @@
+---
+import type { DonationTool } from "@/data/donations";
+
+interface Props {
+	tool: DonationTool;
+}
+const { tool } = Astro.props;
+---
+
+<div class="nb-card space-y-4 bg-white p-5">
+	<img src={tool.listing.icon} alt="" width="64" height="64" class="h-16 w-16" />
+	<h2 class="text-xl font-bold tracking-tight text-ink">{tool.getCard.title}</h2>
+	<p class="font-medium leading-relaxed text-body">{tool.getCard.text}</p>
+	<button type="button" data-modal-open="donate-modal" class="nb-btn w-full">Download</button>
+	<noscript><p class="text-sm font-medium text-muted">The download needs JavaScript.</p></noscript>
+</div>

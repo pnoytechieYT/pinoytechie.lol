@@ -1,0 +1,20 @@
+---
+/**
+ * The page of every donate-to-download tool, generated from src/data/donations/.
+ * /tools/<slug>/  (for example /tools/juanfi-portal/)
+ */
+import DonationToolPage from "@/components/tools/donation/DonationToolPage.astro";
+import { donationGuides } from "@/components/tools/donation/guides";
+import { donationTools, type DonationTool } from "@/data/donations";
+
+export function getStaticPaths() {
+	return donationTools.map((tool) => ({ params: { slug: tool.slug }, props: { tool } }));
+}
+
+const { tool } = Astro.props as { tool: DonationTool };
+const Guide = donationGuides[tool.slug];
+---
+
+<DonationToolPage tool={tool}>
+	{Guide && <Guide />}
+</DonationToolPage>

@@ -1,18 +1,12 @@
 /**
- * JuanFi Portal: donate-to-download settings.
- * `api` is the Cloudflare Worker in /worker (it must be a subdomain of pinoytechie.lol so the
- * browser treats it as the same site and sends its cookie). The download link itself lives only
- * in the Worker, never in this site.
+ * JuanFi Portal: its donation settings and the content of its guide page.
+ * Page: /tools/juanfi-portal/ (generated from this file, see src/pages/tools/[slug]/).
+ * Worker product id and code prefix ("JF-") must match worker/wrangler.toml `PRODUCTS`.
  */
-export const portal = {
-	api: "https://api.pinoytechie.lol",
-	videoId: "dWhcjODUHdk",
-	videoSi: "x3uoj9RXuyPu40SI",
-	thanksPath: "/tools/juanfi-portal/thanks/",
-	contactPath: "/contact/",
-};
+import { assets } from "../assets";
+import type { DonationTool } from "./donation-tool";
 
-/** The portal designs shown on the guide page. Screenshots live in /public/juanfi-portal/ (`<id>-home.webp` and `<id>-status.webp`). */
+/** The portal designs shown on the guide page. Screenshots live in /public/images/tools/juanfi-portal/screens/ (`<id>-home.webp` and `<id>-status.webp`). */
 export interface PortalDesign {
 	id: string;
 	name: string;
@@ -71,4 +65,34 @@ export const tutorials: Tutorial[] = [
 export const officialDocs = {
 	repo: "https://github.com/ivanalayan15/JuanFi",
 	website: "https://juanfi.juansystems.com",
+};
+
+export const juanfiPortalDonation: DonationTool = {
+	slug: "juanfi-portal",
+	prefix: "JF",
+	name: "JuanFi Portal",
+	fileKind: "ZIP",
+	listing: {
+		group: "Piso WiFi",
+		description: "See the ClayVibe, VoltCore and NeonVerse JuanFi portals, follow the ESP8266 wireless setup videos, then download with a Ko-fi donation of any amount.",
+		badge: "J",
+		icon: assets.tools.juanfiPortal.icon,
+	},
+	page: {
+		title: "JuanFi Portal Guide: ClayVibe, VoltCore, NeonVerse",
+		heading: "JuanFi Portal",
+		description: "Guide to the JuanFi piso wifi portals ClayVibe, VoltCore and NeonVerse, with ESP8266 wireless setup videos, the official JuanFi documentation and a Ko-fi download.",
+		lead: "Three portal designs for JuanFi piso wifi, the ESP8266 wireless setup videos and the official docs, in one place.",
+	},
+	// h2 sections, with the three portals under the first one.
+	toc: [
+		{ id: "portals", label: "The portals", depth: 2 },
+		...portalDesigns.map((d) => ({ id: d.id, label: d.name, depth: 3 as const })),
+		{ id: "videos", label: "ESP8266 wireless setup", depth: 2 },
+		{ id: "docs", label: "Official documentation", depth: 2 },
+	],
+	getCard: {
+		title: "Get JuanFi Portal",
+		text: "Donate on Ko-fi with your code in the message. Your download page then opens by itself with the file and its ZIP password.",
+	},
 };
