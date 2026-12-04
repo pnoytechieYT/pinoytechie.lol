@@ -1,0 +1,27 @@
+---
+/**
+ * The standard section heading: optional eyebrow, the title, optional lead sentence.
+ * The title goes in the default slot and may contain <span class="hl">highlighted</span> words.
+ *
+ *   <SectionHeading eyebrow="Guides" lead="Fresh every week.">Latest <span class="hl">guides</span></SectionHeading>
+ *
+ * size: md (default, section titles) | lg (big page-level title)
+ * as:   h2 (default) | h3
+ */
+interface Props {
+	as?: "h2" | "h3";
+	id?: string;
+	eyebrow?: string;
+	lead?: string;
+	size?: "md" | "lg";
+	class?: string;
+}
+const { as: Heading = "h2", id, eyebrow, lead, size = "md", class: className } = Astro.props;
+const sizes = { md: "text-2xl md:text-3xl", lg: "text-3xl sm:text-4xl md:text-5xl" } as const;
+---
+
+<div class={className}>
+	{eyebrow && <p class="nb-eyebrow mb-2">{eyebrow}</p>}
+	<Heading id={id} class:list={["scroll-mt-24 font-bold tracking-tight text-ink", sizes[size]]}><slot /></Heading>
+	{lead && <p class="mt-3 max-w-2xl font-medium leading-relaxed text-body">{lead}</p>}
+</div>

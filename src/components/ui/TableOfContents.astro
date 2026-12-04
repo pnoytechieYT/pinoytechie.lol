@@ -4,6 +4,7 @@
  * sub-entry. The script highlights the entry of the section being read. Used by guides and tool pages.
  * Pass `class` for layout (e.g. "hidden lg:block" or a grid column).
  */
+import Card from "@/components/ui/Card.astro";
 import type { TocItem } from "@/lib/toc";
 
 interface Props {
@@ -14,7 +15,7 @@ const { items, class: className } = Astro.props;
 const LINK = "block px-1 text-ink transition-colors hover:bg-sun-soft [&.is-active]:bg-sun [&.is-active]:font-bold";
 ---
 
-<nav aria-labelledby="toc-title" class:list={["nb-card p-5", className]}>
+<Card as="aside" aria-labelledby="toc-title" class={className}>
 	<h2 id="toc-title" class="nb-eyebrow">On this page</h2>
 	<ul class="mt-4 space-y-2.5 border-t-[3px] border-dashed border-ink pt-4 text-sm font-medium">
 		{
@@ -27,7 +28,7 @@ const LINK = "block px-1 text-ink transition-colors hover:bg-sun-soft [&.is-acti
 			))
 		}
 	</ul>
-</nav>
+</Card>
 
 <script>
 	// Highlight the current section in "On this page"

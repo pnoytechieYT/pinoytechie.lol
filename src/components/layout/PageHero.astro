@@ -1,4 +1,6 @@
 ---
+import IconBadge from "@/components/ui/IconBadge.astro";
+import Eyebrow from "@/components/ui/Eyebrow.astro";
 import Breadcrumbs from "@/components/layout/Breadcrumbs.astro";
 import type { Crumb } from "@/lib/seo";
 
@@ -22,8 +24,8 @@ const { title, lead, eyebrow, icon, crumbs } = Astro.props;
 	</svg>
 	<div class="relative mx-auto max-w-6xl px-4 py-10 sm:py-12 md:px-6 md:py-16">
 		{crumbs && <Breadcrumbs items={crumbs} />}
-		{icon && <img src={icon} alt="" width="88" height="88" class="mt-6 h-[5.5rem] w-[5.5rem] rounded-3xl border-[3px] border-ink bg-white shadow-hard" />}
-		{eyebrow && <p class="nb-eyebrow mt-5">{eyebrow}</p>}
+		{icon && <IconBadge src={icon} size="2xl" class="mt-6" />}
+		{eyebrow && <Eyebrow class="mt-5">{eyebrow}</Eyebrow>}
 		<h1 class:list={[icon && "mt-5", "max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-6xl", !eyebrow && crumbs && !icon && "mt-5"]}>
 			{title}
 		</h1>

@@ -1,0 +1,37 @@
+---
+/**
+ * The site's standard card: black border, hard shadow. Use it for every boxed block.
+ *
+ *   <Card>...</Card>
+ *   <Card variant="soft" pad="lg">...</Card>
+ *   <Card href="/tools/x/" lift class="h-full">...</Card>   (a card that is one big link)
+ *   <Card as="article" lift>...</Card>
+ *
+ * variant: default (white) | soft (light yellow) | cream | sun (yellow)
+ * pad:     none | sm | md (default) | lg
+ * lift:    moves up on hover (for clickable cards)
+ * flat:    no shadow (for a card inside another card)
+ * as:      div (default) | article | section | aside | li | ul
+ */
+interface Props {
+	as?: "div" | "article" | "section" | "aside" | "li" | "ul";
+	href?: string;
+	variant?: "default" | "soft" | "cream" | "sun";
+	pad?: "none" | "sm" | "md" | "lg";
+	lift?: boolean;
+	flat?: boolean;
+	class?: string;
+	[attr: string]: unknown;
+}
+const { as = "div", href, variant = "default", pad = "md", lift = false, flat = false, class: className, ...rest } = Astro.props;
+
+const variants = { default: "", soft: "nb-card-soft", cream: "nb-card-cream", sun: "nb-card-sun" } as const;
+const pads = { none: "", sm: "p-4", md: "p-5 sm:p-6", lg: "p-6 sm:p-8" } as const;
+const Element = href ? "a" : as;
+// A link is inline by default; make it a block unless the caller already sets its own layout (flex, grid).
+const needsBlock = href && !/\b(flex|grid|inline-flex)\b/.test(className ?? "");
+---
+
+<Element {...rest} href={href} class:list={["nb-card", variants[variant], pads[pad], lift && "nb-card-lift", flat && "nb-card-flat", href && "!no-underline", needsBlock && "block", className]}>
+	<slot />
+</Element>

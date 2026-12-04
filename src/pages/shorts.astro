@@ -1,4 +1,7 @@
 ---
+import Badge from "@/components/ui/Badge.astro";
+import Button from "@/components/ui/Button.astro";
+import Card from "@/components/ui/Card.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import ShortThumb from "@/components/media/ShortThumb.astro";
 import { siteData } from "@/data/site";
@@ -10,7 +13,7 @@ const perPage = siteData.paging.shortsPerPage;
 ---
 
 <PageLayout
-	title="Pinoy Techie Shorts"
+	title="Shorts"
 	description="Watch every Pinoy Techie YouTube Short: quick facts, Filipino stories and viral moments in under a minute. Pick one and press play."
 	lead="Quick Philippine facts, Filipino stories and viral moments. Every YouTube Short from the channel, in one place."
 	path="/shorts/"
@@ -20,7 +23,7 @@ const perPage = siteData.paging.shortsPerPage;
 			<section aria-labelledby="featured-title">
 				<div class="flex items-center gap-3">
 					<h2 id="featured-title" class="text-3xl font-bold tracking-tight text-ink">Featured</h2>
-					<span class="nb-tag nb-tag-red">Pinned</span>
+					<Badge>Pinned</Badge>
 				</div>
 				<ul class="mt-6 grid grid-cols-2 gap-5 lg:grid-cols-4 lg:gap-7">
 					{featuredShorts.map((short, i) => {
@@ -72,20 +75,18 @@ const perPage = siteData.paging.shortsPerPage;
 		)
 	}
 
-	<section class="nb-card mt-16 bg-sun p-6 md:p-8">
+	<Card as="section" variant="sun" pad="lg" class="mt-16">
 		<h2 class="text-2xl font-bold tracking-tight text-ink">Want a new one every day?</h2>
 		<p class="mt-2 max-w-2xl font-medium text-ink/90">Subscribe on YouTube so the next Short shows up in your feed.</p>
 		<div class="mt-5 flex flex-wrap gap-3">
 			{
 				social.youtube && (
-					<a href={social.youtube} target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn-dark">
-						Subscribe on YouTube
-					</a>
+					<Button href={social.youtube} external variant="dark">Subscribe on YouTube</Button>
 				)
 			}
-			<a href="/videos/" class="nb-btn nb-btn-white">Watch full videos</a>
+			<Button href="/videos/" variant="white">Watch full videos</Button>
 		</div>
-	</section>
+	</Card>
 </PageLayout>
 
 <script>

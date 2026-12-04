@@ -1,6 +1,7 @@
 ---
 import PageLayout from "@/layouts/PageLayout.astro";
 import { toolGroups } from "@/data/tools";
+import Eyebrow from "@/components/ui/Eyebrow.astro";
 import ToolCard from "@/components/tools/ToolCard.astro";
 ---
 
@@ -15,9 +16,7 @@ import ToolCard from "@/components/tools/ToolCard.astro";
 		{
 			toolGroups.map((group) => (
 				<section aria-labelledby={`group-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
-					<h2 id={`group-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} class="font-mono text-sm font-bold uppercase tracking-widest text-ink">
-						{group.label}
-					</h2>
+					<Eyebrow as="h2" id={`group-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>{group.label}</Eyebrow>
 					<ul class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 						{group.tools.map((tool) => (
 							<li>

@@ -1,9 +1,9 @@
 /**
- * The tools section (/tools/). Same idea as the guide categories: tools are grouped, the groups show in the
- * "Tools" dropdown in the navigation and on the /tools/ page.
+ * The tools section (/tools/). Tools are grouped on the /tools/ page only. The "Tools" dropdown in the
+ * navigation is one flat list of every tool (no group headings).
  *
- * To add a tool: create its page in src/pages/tools/, then add one entry to a group below
- * (or add a new group). Nothing else needs editing.
+ * To add a tool: create its page with <ToolPage> (src/components/tools/ToolPage.astro), then add one entry to
+ * a group below (or add a new group). Nothing else needs editing.
  * "Donate to download" tools are added automatically from src/data/donations/ (their `listing`).
  */
 import { assets } from "./assets";
@@ -52,9 +52,12 @@ function addDonationTools(groups: ToolGroup[]): ToolGroup[] {
 
 export const toolGroups: ToolGroup[] = addDonationTools(manualGroups);
 
+/** Every tool in one flat list, in /tools/ order (used by the navigation menu). */
+export const allTools: Tool[] = toolGroups.flatMap((g) => g.tools);
+
 /** The tool whose page lives at `href` (used by ToolLayout). Throws at build time if a tool page has no entry above. */
 export function getTool(href: string): Tool {
-	const tool = toolGroups.flatMap((g) => g.tools).find((t) => t.href === href);
+	const tool = allTools.find((t) => t.href === href);
 	if (!tool) throw new Error(`No tool with href "${href}" in src/data/tools.ts. Add it there first.`);
 	return tool;
 }

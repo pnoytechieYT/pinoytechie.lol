@@ -1,4 +1,6 @@
 ---
+import Tag from "@/components/ui/Tag.astro";
+import Badge from "@/components/ui/Badge.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumbs from "@/components/layout/Breadcrumbs.astro";
 import Angpao from "@/components/ui/Angpao.astro";
@@ -115,12 +117,10 @@ const schema = [
 			<div class="mt-5 flex flex-wrap items-center gap-2">
 				{
 					post.tags.map((tag) => (
-						<a href={`/blog/tag/${slugify(tag)}/`} class="nb-tag nb-tag-white hover:bg-ink hover:text-sun">
-							{tag}
-						</a>
+						<Tag href={`/blog/tag/${slugify(tag)}/`} variant="white">{tag}</Tag>
 					))
 				}
-				{post.isScheduled && <span class="nb-tag nb-tag-red">Scheduled: not public yet (dev preview)</span>}
+				{post.isScheduled && <Badge>Scheduled: not public yet (dev preview)</Badge>}
 			</div>
 			<h1 data-pagefind-meta="title" class="mt-5 max-w-3xl text-3xl font-bold leading-[1.08] tracking-tight text-ink sm:text-4xl lg:text-5xl">
 				{post.meta.title}

@@ -1,4 +1,5 @@
 ---
+import Tag from "@/components/ui/Tag.astro";
 import TextLink from "@/components/ui/TextLink.astro";
 import { siteData } from "@/data/site";
 ---
@@ -7,7 +8,7 @@ import { siteData } from "@/data/site";
 	<div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:py-16 md:px-6 md:py-24 lg:grid-cols-12 lg:gap-12">
 		<div class="lg:col-span-4">
 			<div class="lg:sticky lg:top-28">
-				<span class="nb-tag nb-tag-dark">FAQ</span>
+				<Tag variant="dark">FAQ</Tag>
 				<h2 id="faq-title" class="mt-4 text-3xl font-bold leading-[1.05] tracking-tight text-ink sm:text-4xl xl:text-5xl">Common questions</h2>
 				<p class="mt-4 font-medium text-body">
 					Short answers about the referral code. For anything else, read our

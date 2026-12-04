@@ -81,6 +81,18 @@
 		border-radius: 0.5rem;
 		box-shadow: var(--shadow-hard);
 	}
+	.nb-card-soft {
+		background: var(--color-sun-soft);
+	}
+	.nb-card-cream {
+		background: var(--color-cream);
+	}
+	.nb-card-sun {
+		background: var(--color-sun);
+	}
+	.nb-card-flat {
+		box-shadow: none;
+	}
 	.nb-card-lift {
 		transition: transform 0.12s ease, box-shadow 0.12s ease;
 	}
@@ -129,6 +141,29 @@
 	.nb-btn-sm {
 		padding: 0.5rem 0.9rem;
 		font-size: 0.875rem;
+	}
+	.nb-btn-lg {
+		padding: 0.95rem 1.7rem;
+		font-size: 1.125rem;
+	}
+	.nb-btn-block {
+		display: flex;
+		width: 100%;
+	}
+	/* Ghost: no fill and no shadow until hovered. For quiet, secondary actions. */
+	.nb-btn-ghost {
+		background: transparent;
+		box-shadow: none;
+	}
+	.nb-btn-ghost:hover {
+		background: var(--color-sun);
+		box-shadow: var(--shadow-hard-sm);
+	}
+	.nb-btn:disabled {
+		cursor: not-allowed;
+		opacity: 0.6;
+		transform: none;
+		box-shadow: var(--shadow-hard-sm);
 	}
 
 	/* Small label: mono, uppercase, boxed */

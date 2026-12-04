@@ -1,0 +1,22 @@
+---
+/**
+ * A small boxed label (mono, uppercase). Static by default; becomes a link with `href`.
+ *
+ *   <Tag>GCash</Tag>   <Tag variant="dark">FAQ</Tag>   <Tag href="/blog/tag/gcash/" variant="white">gcash</Tag>
+ *
+ * variant: sun (default) | white | dark | red
+ */
+interface Props {
+	href?: string;
+	variant?: "sun" | "white" | "dark" | "red";
+	class?: string;
+	[attr: string]: unknown;
+}
+const { href, variant = "sun", class: className, ...rest } = Astro.props;
+const variants = { sun: "", white: "nb-tag-white", dark: "nb-tag-dark", red: "nb-tag-red" } as const;
+const Element = href ? "a" : "span";
+---
+
+<Element {...rest} href={href} class:list={["nb-tag", variants[variant], href && "!no-underline hover:bg-ink hover:text-sun", className]}>
+	<slot />
+</Element>

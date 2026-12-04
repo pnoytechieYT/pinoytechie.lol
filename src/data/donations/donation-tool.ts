@@ -15,9 +15,9 @@ export interface DonationTool {
 	name: string;
 	/** How the downloaded file is described on the thank-you button, e.g. "ZIP". */
 	fileKind: string;
-	/** How the tool appears on /tools/ and in the navigation. */
+	/** How the tool appears on /tools/ (and in the navigation menu, where all tools are one flat list). */
 	listing: {
-		/** Group heading on /tools/ and in the Tools dropdown (created if it does not exist yet). */
+		/** Group heading on the /tools/ page only (created if it does not exist yet). */
 		group: string;
 		description: string;
 		/** 1-2 characters shown when there is no icon. */
@@ -26,7 +26,7 @@ export interface DonationTool {
 		icon: string;
 	};
 	/** Page header and search engine text of the tool page. */
-	page: { title: string; heading: string; description: string; lead: string };
+	page: { title: string; heading: string; description: string; lead: string; /** optional, shown as "Last updated ..." at the end of the guide */ updated?: string };
 	/** Items of the "On this page" box, in page order. */
 	toc: TocItem[];
 	/** Text of the "Get" card next to the guide. */

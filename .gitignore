@@ -31,3 +31,8 @@ pnpm-debug.log*
 
 # IndexNow list of pages already sent (kept in the Actions cache)
 .indexnow-state.json
+
+# AI guide automation (pull request descriptions, never committed)
+.autoguide-report.md
+.autoguide-week.md
+.autoguide-check.md

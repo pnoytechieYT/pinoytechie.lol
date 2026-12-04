@@ -1,0 +1,16 @@
+---
+/**
+ * The small mono uppercase label above a heading or inside a box.
+ *
+ *   <Eyebrow>Your route</Eyebrow>   <Eyebrow muted as="span">Email</Eyebrow>
+ */
+interface Props {
+	as?: "p" | "span" | "div" | "h2" | "h3";
+	muted?: boolean;
+	class?: string;
+	[attr: string]: unknown;
+}
+const { as: Element = "p", muted = false, class: className, ...rest } = Astro.props;
+---
+
+<Element {...rest} class:list={["nb-eyebrow", muted && "text-muted", className]}><slot /></Element>

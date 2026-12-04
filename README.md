@@ -72,12 +72,12 @@ GitHub pauses scheduled workflows in a public repo after 60 days with no commits
 | Post loading, folders and scheduling logic | `src/lib/posts.ts` |
 | Guide topics (one per folder in `src/posts/`) | `src/data/categories.ts` |
 | Home page sections | `src/components/sections/` |
-| Reusable components | `src/components/`: `layout/` (header, footer, hero, breadcrumbs), `seo/`, `ui/` (buttons, links, inputs, modal, table of contents, section), `media/` (YouTube, Shorts), `blog/` (post cards, listing, pagination, tags, author), `tools/` (tool card; `tools/donation/` is the shared donate-to-download page, modal and thank-you page, with each tool's guide in `tools/donation/<tool>/`), `sections/` (home), `templates/` (blog hub, category and tag pages) |
+| Reusable components | `src/components/`: `layout/` (header, footer, hero, breadcrumbs), `seo/`, `ui/` (the shared building blocks: `Button`, `Card`, `Tag`, `Chip`, `Link`, `Badge`, `Eyebrow`, `SectionHeading`, `IconBadge`, `Callout`, plus inputs, modal, table of contents, content section; use these instead of writing `nb-*` classes in pages), `media/` (YouTube, Shorts), `blog/` (post cards, listing, pagination, tags, author), `tools/` (`ToolPage` template, tool card; `tools/donation/` is the shared donate-to-download page, modal and thank-you page, with each tool's guide in `tools/donation/<tool>/`), `sections/` (home), `templates/` (blog hub, category and tag pages) |
 | Browser helpers (copy to clipboard, safe sessionStorage, donate-to-download checks) | `src/lib/clipboard.ts`, `src/lib/safe-storage.ts`, `src/lib/donation.ts` |
 | Donate-to-download tools (JuanFi Portal and future ones) | one config per tool in `src/data/donations/<slug>-donation.ts`, registered in `src/data/donations/index.ts`; pages are generated at `/tools/<slug>/` and `/tools/<slug>/thanks/`. Backend and how to add a tool: `worker/README.md` |
 | Pages | `src/pages/` (about, contact, videos, shorts, search, disclosure, privacy-policy, terms, blog, tools) |
 | Every image path (logos, icons, badges, screenshots) | `src/data/assets.ts`. The files are in `public/images/` (`brand/`, `icons/`, `logos/`, `badges/`, `social/`, `animations/`, `tools/<tool>/`). `favicon.ico` and `apple-touch-icon.png` stay in the `public/` root |
-| Tools section (nav dropdown "Tools" and the /tools/ page, grouped like the guides) | `src/data/tools.ts`: one entry per tool (name, link, description, optional icon in `public/images/tools/<tool>/`), the page itself goes in `src/pages/tools/` and is wrapped in `<ToolLayout href="...">` (`src/layouts/ToolLayout.astro`), which adds the breadcrumb and icon by itself |
+| Tools section (the /tools/ page is grouped; the "Tools" nav dropdown is one flat list of all tools) | `src/data/tools.ts`: one entry per tool (name, link, description, optional icon in `public/images/tools/<tool>/`). Every tool page is built with `<ToolPage>`, see "Add a new tool" below |
 | Ko-fi button (footer, About, Contact) | `src/components/ui/KofiButton.astro`, link in `social.kofi`, animated sticker `public/images/social/kofi.webp` |
 
 ## Routine updates
@@ -113,3 +113,16 @@ Leftover `[citation:7]` tags pasted from AI tools are removed automatically.
 Edit `src/data/videos.ts`. Set `featured: true` to pin a video at the top of `/videos/`
 (the first featured video is also the one on the home page). Give videos a `category`
 and filter buttons appear on `/videos/` automatically.
+
+## Add a new tool
+
+Every tool page uses one template, `src/components/tools/ToolPage.astro`, so they all look the same: header, the tool, guide sections, related guides, last updated, and a side column with "On this page".
+
+**Interactive tool (calculator, converter...)**
+1. Add one entry to a group in `src/data/tools.ts` (name, `href`, description, badge letter, optional icon).
+2. Create `src/pages/tools/<slug>.astro` and copy `savings-interest-calculator.astro`. Put the tool in `<Fragment slot="tool">`, the guide in `<ContentSection>` blocks, and fill `toc`, `related` and `updated`.
+3. Use the shared `Card`, `Button`, `Chip`, `TextInput` from `src/components/ui/` for the tool itself.
+
+**Download tool (donate to download)**: follow `worker/README.md`. It is one config file, one guide component and one line in `wrangler.toml`; the page is generated with the same template.
+
+Both kinds appear on `/tools/` and in the navigation automatically.

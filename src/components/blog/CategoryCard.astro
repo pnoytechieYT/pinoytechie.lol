@@ -1,4 +1,7 @@
 ---
+import Card from "@/components/ui/Card.astro";
+import IconBadge from "@/components/ui/IconBadge.astro";
+import Badge from "@/components/ui/Badge.astro";
 import type { CategoryInfo } from "@/lib/posts";
 
 interface Props {
@@ -7,18 +10,10 @@ interface Props {
 const { category } = Astro.props;
 ---
 
-<article class:list={["group nb-card nb-card-lift relative flex h-full flex-col p-6 hover:bg-sun-soft", category.pinned && "bg-sun-soft"]}>
+<Card as="article" lift variant={category.pinned ? "soft" : "default"} class="group relative flex h-full flex-col hover:bg-sun-soft">
 	<div class="flex items-start justify-between gap-4">
-		{
-			category.logo ? (
-				<img src={category.logo} alt="" width="72" height="72" class="h-[4.5rem] w-[4.5rem] rounded-2xl border-[3px] border-ink bg-white shadow-hard-sm" loading="lazy" />
-			) : (
-				<span class="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-2xl border-[3px] border-ink bg-ink font-mono text-3xl font-bold text-sun shadow-hard-sm" aria-hidden="true">
-					{category.badge ?? category.name.charAt(0)}
-				</span>
-			)
-		}
-		{category.pinned && <span class="nb-tag nb-tag-red">★ Pinned</span>}
+		<IconBadge src={category.logo} letter={category.badge ?? category.name.charAt(0)} size="xl" />
+		{category.pinned && <Badge>★ Pinned</Badge>}
 	</div>
 	<h3 class="mt-5 text-2xl font-bold leading-tight tracking-tight text-ink">
 		<a href={category.path} class="after:absolute after:inset-0">{category.name}</a>
@@ -28,4 +23,4 @@ const { category } = Astro.props;
 		<span>{category.count} {category.count === 1 ? "guide" : "guides"}</span>
 		<span aria-hidden="true" class="ml-auto text-lg leading-none transition-transform group-hover:translate-x-1">→</span>
 	</p>
-</article>
+</Card>

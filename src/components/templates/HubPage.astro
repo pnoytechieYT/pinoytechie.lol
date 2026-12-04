@@ -1,4 +1,5 @@
 ---
+import Tag from "@/components/ui/Tag.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageHero from "@/components/layout/PageHero.astro";
 import CategoryCard from "@/components/blog/CategoryCard.astro";
@@ -62,7 +63,7 @@ const schema = [
 						<div class="mt-10" role="group" aria-labelledby={`group-${group.id}`}>
 							<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b-[3px] border-ink pb-3">
 								<h3 id={`group-${group.id}`} class="text-xl font-bold uppercase tracking-tight text-ink">
-									<span class="nb-tag nb-tag-red mr-2 align-middle">{group.label}</span>
+									<Tag variant="red" class="mr-2 align-middle">{group.label}</Tag>
 								</h3>
 								<p class="text-sm text-body">{group.description}</p>
 							</div>

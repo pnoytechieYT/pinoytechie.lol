@@ -1,12 +1,11 @@
 ---
 /**
- * The page of a donate-to-download tool: the tool's guide on the left (default slot), and on the right
- * the "On this page" box and the "Get" card. Built from the tool's config (src/data/donations/).
+ * The page of a donate-to-download tool. It is <ToolPage> with the download card in the side column and the
+ * donate window at the end. The tool's guide goes in the default slot. Built from the tool's config (src/data/donations/).
  *
  *   <DonationToolPage tool={tool}><MyGuide /></DonationToolPage>
  */
-import ToolLayout from "@/layouts/ToolLayout.astro";
-import TableOfContents from "@/components/ui/TableOfContents.astro";
+import ToolPage from "@/components/tools/ToolPage.astro";
 import GetDownloadCard from "@/components/tools/donation/GetDownloadCard.astro";
 import DonateModal from "@/components/tools/donation/DonateModal.astro";
 import { toolPath, type DonationTool } from "@/data/donations";
@@ -17,25 +16,15 @@ interface Props {
 const { tool } = Astro.props;
 ---
 
-<ToolLayout
+<ToolPage
 	href={toolPath(tool)}
 	title={tool.page.title}
 	heading={tool.page.heading}
 	description={tool.page.description}
 	lead={tool.page.lead}
-	prose={false}>
-	<div>
-		<div class="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
-			<article class="min-w-0 space-y-14">
-				<slot />
-			</article>
-
-			<aside class="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start" aria-label="Download and contents">
-				<TableOfContents items={tool.toc} class="hidden lg:block" />
-				<GetDownloadCard tool={tool} />
-			</aside>
-		</div>
-	</div>
-
-	<DonateModal tool={tool} />
-</ToolLayout>
+	toc={tool.toc}
+	updated={tool.page.updated}>
+	<slot />
+	<GetDownloadCard slot="aside" tool={tool} />
+	<DonateModal slot="after" tool={tool} />
+</ToolPage>

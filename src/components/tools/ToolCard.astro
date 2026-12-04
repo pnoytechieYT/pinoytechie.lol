@@ -1,4 +1,6 @@
 ---
+import Card from "@/components/ui/Card.astro";
+import IconBadge from "@/components/ui/IconBadge.astro";
 import type { Tool } from "@/data/tools";
 
 interface Props {
@@ -7,17 +9,9 @@ interface Props {
 const { tool } = Astro.props;
 ---
 
-<a href={tool.href} class="nb-card nb-card-lift flex h-full flex-col gap-3 bg-white p-5">
-	{
-		tool.icon ? (
-			<img src={tool.icon} alt="" width="56" height="56" loading="lazy" decoding="async" class="h-14 w-14" />
-		) : (
-			<span class="flex h-11 w-11 items-center justify-center rounded-md border-2 border-ink bg-ink font-mono text-xl font-bold text-sun" aria-hidden="true">
-				{tool.badge}
-			</span>
-		)
-	}
+<Card href={tool.href} lift class="flex h-full flex-col gap-3">
+	<IconBadge src={tool.icon} letter={tool.badge} size="lg" />
 	<span class="text-xl font-bold tracking-tight text-ink">{tool.name}</span>
 	<span class="font-medium leading-relaxed text-body">{tool.description}</span>
 	<span class="mt-auto font-bold text-flame-dark underline decoration-2 underline-offset-4">Open the tool</span>
-</a>
+</Card>

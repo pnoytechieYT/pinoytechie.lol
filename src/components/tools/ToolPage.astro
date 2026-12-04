@@ -1,0 +1,81 @@
+---
+/**
+ * THE template of every page in /tools/. Calculators, downloads and any future tool all use it, so they
+ * look and behave the same. Order on the page, top to bottom:
+ *
+ *   1. header          title, lead and breadcrumb (from <ToolLayout>)
+ *   2. `tool` slot     the tool itself, full width (a calculator, a converter...). Leave empty for download tools.
+ *   3. guide           the default slot: sections made with <ContentSection> ("How it works", "Where the data comes from"...)
+ *   4. related guides  the `related` prop (a list of links)
+ *   5. last updated    the `updated` prop
+ *   Next to the guide, on large screens: "On this page" (from `toc`) and the `aside` slot (the download card, support card...).
+ *
+ * Everything is optional except the SEO fields. A calculator:
+ *
+ *   <ToolPage href="/tools/my-calc/" title="..." description="..." lead="..." toc={[{ id: "how", label: "How it works" }]}
+ *     related={[{ href: "/blog/x/", title: "..." }]} updated="December 5, 2026">
+ *     <Fragment slot="tool">...the calculator...</Fragment>
+ *     <ContentSection id="how"><Fragment slot="title">How it works</Fragment>...</ContentSection>
+ *   </ToolPage>
+ *
+ * A download tool uses <DonationToolPage> (it fills `aside` and `after` for you).
+ */
+import ToolLayout from "@/layouts/ToolLayout.astro";
+import TableOfContents from "@/components/ui/TableOfContents.astro";
+import ContentSection from "@/components/ui/ContentSection.astro";
+import Link from "@/components/ui/Link.astro";
+import type { TocItem } from "@/lib/toc";
+
+type LayoutProps = Parameters<typeof ToolLayout>[0];
+interface Props extends Omit<LayoutProps, "prose"> {
+	/** items of "On this page", in page order (a "Related guides" entry is added by itself) */
+	toc?: TocItem[];
+	/** guides that go with the tool */
+	related?: { href: string; title: string }[];
+	/** shown as "Last updated ..." at the end of the guide, e.g. "December 5, 2026" */
+	updated?: string;
+}
+
+const { toc = [], related = [], updated, ...layout } = Astro.props;
+const hasAside = Astro.slots.has("aside") || toc.length > 0;
+const tocItems: TocItem[] = related.length ? [...toc, { id: "related", label: "Related guides", depth: 2 }] : toc;
+const hasGuide = Astro.slots.has("default") || related.length > 0 || !!updated;
+---
+
+<ToolLayout {...layout} prose={false}>
+	{Astro.slots.has("tool") && <section aria-label="Tool" class:list={[hasGuide && "mb-14"]}><slot name="tool" /></section>}
+
+	{
+		hasGuide && (
+			<div class:list={["grid grid-cols-[minmax(0,1fr)] gap-10 lg:gap-12", hasAside && "lg:grid-cols-[minmax(0,1fr)_20rem]"]}>
+				<article class="min-w-0 space-y-14">
+					<slot />
+					{
+						related.length > 0 && (
+							<ContentSection id="related">
+								<Fragment slot="title">Related <span class="hl">guides</span></Fragment>
+								<ul class="mt-5 list-disc space-y-2 pl-5 font-medium text-body marker:font-bold marker:text-flame-dark">
+									{related.map((r) => (
+										<li>
+											<Link href={r.href}>{r.title}</Link>
+										</li>
+									))}
+								</ul>
+							</ContentSection>
+						)
+					}
+					{updated && <p class="border-t-2 border-dashed border-ink pt-4 font-mono text-xs font-bold uppercase text-muted">Last updated {updated}</p>}
+				</article>
+
+				{hasAside && (
+					<aside class="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start" aria-label="Contents and extras">
+						{tocItems.length > 0 && <TableOfContents items={tocItems} class="hidden lg:block" />}
+						<slot name="aside" />
+					</aside>
+				)}
+			</div>
+		)
+	}
+
+	<slot name="after" />
+</ToolLayout>

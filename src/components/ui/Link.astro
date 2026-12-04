@@ -1,0 +1,27 @@
+---
+/**
+ * The site's standard inline link. Add `external` for links that open in a new tab.
+ *
+ *   <Link href="/contact/">contact page</Link>   <Link href="https://..." external>GitHub ↗</Link>
+ *
+ * variant: text (bold, red, underlined, yellow on hover; default) | plain (ink colour, underline on hover)
+ * TextLink.astro is the same component under its older name.
+ */
+interface Props extends astroHTML.JSX.AnchorHTMLAttributes {
+	href: string;
+	external?: boolean;
+	variant?: "text" | "plain";
+	class?: string;
+}
+const { external = false, variant = "text", rel, class: className, ...rest } = Astro.props;
+// `rel` you give (for example "me") is kept; external links add noopener noreferrer to it.
+const relValue = [rel, external && "noopener noreferrer"].filter(Boolean).join(" ") || undefined;
+const variants = {
+	text: "font-bold text-flame-dark underline decoration-2 underline-offset-4 hover:bg-sun hover:text-ink",
+	plain: "font-bold text-ink hover:underline hover:decoration-2 hover:underline-offset-4",
+} as const;
+---
+
+<a {...rest} rel={relValue} {...(external ? { target: "_blank" } : {})} class:list={[variants[variant], className]}>
+	<slot />
+</a>

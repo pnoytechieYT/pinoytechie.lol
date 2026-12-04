@@ -1,4 +1,6 @@
 ---
+import Button from "@/components/ui/Button.astro";
+
 interface Props {
 	code: string;
 	/** Button colour: red (default), dark or sun */
@@ -6,18 +8,18 @@ interface Props {
 	class?: string;
 }
 const { code, variant = "red", class: className } = Astro.props;
-const variants = { red: "nb-btn-red", dark: "nb-btn-dark", sun: "", seal: "angpao-seal" } as const;
+const variants = { red: "red", dark: "dark", sun: "primary", seal: "primary" } as const;
 ---
 
-<button
-	type="button"
+<Button
+	variant={variants[variant]}
 	data-copy={code}
 	aria-label={`Copy referral code ${code}`}
-	class:list={["nb-btn", variants[variant], className]}>
+	class:list={[variant === "seal" && "angpao-seal", className]}>
 	<svg data-icon="copy" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"><rect width="14" height="14" x="8" y="8"></rect><path d="M4 16V2h14"></path></svg>
 	<svg data-icon="done" aria-hidden="true" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M20 6 9 17l-5-5"></path></svg>
 	<span data-label aria-live="polite">Copy code</span>
-</button>
+</Button>
 
 <script>
 	import { copyText } from "@/lib/clipboard";

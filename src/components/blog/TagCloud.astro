@@ -1,4 +1,6 @@
 ---
+import Chip from "@/components/ui/Chip.astro";
+import Eyebrow from "@/components/ui/Eyebrow.astro";
 import { siteData } from "@/data/site";
 import type { TagInfo } from "@/lib/posts";
 
@@ -14,13 +16,13 @@ const shown = tags.slice(0, siteData.paging.maxTags);
 {
 	shown.length > 0 && (
 		<section class="mt-16 border-t-[3px] border-dashed border-ink pt-10" aria-labelledby="tags-title">
-			<h2 id="tags-title" class="nb-eyebrow">{title}</h2>
+			<Eyebrow as="h2" id="tags-title">{title}</Eyebrow>
 			<ul class="mt-5 flex flex-wrap gap-3">
 				{shown.map((tag) => (
 					<li>
-						<a href={`/blog/tag/${tag.slug}/`} class="nb-chip">
+						<Chip href={`/blog/tag/${tag.slug}/`}>
 							{tag.name} <span class="rounded-full bg-ink px-1.5 font-mono text-xs text-sun">{tag.count}</span>
-						</a>
+						</Chip>
 					</li>
 				))}
 			</ul>

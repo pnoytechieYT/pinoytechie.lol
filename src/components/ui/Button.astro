@@ -1,0 +1,36 @@
+---
+/**
+ * The site's standard button. It is a link when you give it an `href`, and a <button> when you don't.
+ *
+ *   <Button href="/blog/">Read guides</Button>
+ *   <Button variant="red" size="lg" block>Download</Button>
+ *   <Button variant="dark" href="https://..." external>Open ↗<Fragment slot="icon">★</Fragment></Button>
+ *
+ * variant: primary (yellow, default) | red | dark | white | ghost
+ * size:    sm | md (default) | lg
+ * block:   full width
+ * Slots:   default = label, `icon` = before the label, `after` = after the label.
+ * Any other attribute (id, data-*, aria-*, disabled, ...) goes to the element.
+ */
+interface Props {
+	href?: string;
+	variant?: "primary" | "red" | "dark" | "white" | "ghost";
+	size?: "sm" | "md" | "lg";
+	block?: boolean;
+	/** opens the link in a new tab (only for links) */
+	external?: boolean;
+	type?: "button" | "submit" | "reset";
+	class?: string;
+	[attr: string]: unknown;
+}
+const { href, variant = "primary", size = "md", block = false, external = false, type = "button", class: className, ...rest } = Astro.props;
+
+const variants = { primary: "", red: "nb-btn-red", dark: "nb-btn-dark", white: "nb-btn-white", ghost: "nb-btn-ghost" } as const;
+const sizes = { sm: "nb-btn-sm", md: "", lg: "nb-btn-lg" } as const;
+const Element = href ? "a" : "button";
+const linkProps = href ? { href, ...(external ? { target: "_blank", rel: "noopener noreferrer" } : {}) } : { type };
+---
+
+<Element {...rest} {...linkProps} class:list={["nb-btn", variants[variant], sizes[size], block && "nb-btn-block", href && "!no-underline", className]}>
+	<slot name="icon" /><slot /><slot name="after" />
+</Element>

@@ -1,0 +1,21 @@
+---
+/**
+ * A note box. Use it for tips, warnings and "good to know" lines.
+ *
+ *   <Callout tone="warning" title="Heads up">Never share your OTP.</Callout>
+ *
+ * tone: note (light yellow, default) | info (blue) | warning (red-pink) | success (green)
+ */
+interface Props {
+	tone?: "note" | "info" | "warning" | "success";
+	title?: string;
+	class?: string;
+}
+const { tone = "note", title, class: className } = Astro.props;
+const tones = { note: "bg-sun-soft", info: "bg-sky", warning: "bg-salmon", success: "bg-mint" } as const;
+---
+
+<div role="note" class:list={["rounded-md border-[3px] border-ink p-4 shadow-hard-sm", tones[tone], className]}>
+	{title && <p class="font-bold text-ink">{title}</p>}
+	<div class:list={["font-medium leading-relaxed text-ink", title && "mt-1"]}><slot /></div>
+</div>

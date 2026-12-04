@@ -1,4 +1,7 @@
 ---
+import Card from "@/components/ui/Card.astro";
+import Tag from "@/components/ui/Tag.astro";
+import Badge from "@/components/ui/Badge.astro";
 import { formatDate, type Post } from "@/lib/posts";
 
 interface Props {
@@ -7,12 +10,10 @@ interface Props {
 const { post } = Astro.props;
 ---
 
-<article class="group nb-card nb-card-lift relative flex h-full flex-col p-6 hover:bg-sun-soft">
+<Card as="article" lift class="group relative flex h-full flex-col hover:bg-sun-soft">
 	<div class="flex flex-wrap items-center gap-2">
-		{post.tags.slice(0, 2).map((tag, i) => (
-			<span class:list={["nb-tag", i === 1 && "nb-tag-white"]}>{tag}</span>
-		))}
-		{post.isScheduled && <span class="nb-tag nb-tag-red">Scheduled (dev only)</span>}
+		{post.tags.slice(0, 2).map((tag, i) => <Tag variant={i === 1 ? "white" : "sun"}>{tag}</Tag>)}
+		{post.isScheduled && <Badge>Scheduled (dev only)</Badge>}
 	</div>
 	<h3 class="mt-4 text-xl font-bold leading-snug tracking-tight text-ink">
 		<a href={`/blog/${post.slug}/`} class="after:absolute after:inset-0">
@@ -26,4 +27,4 @@ const { post } = Astro.props;
 		<span>{post.minutes} min read</span>
 		<span aria-hidden="true" class="ml-auto text-lg leading-none transition-transform group-hover:translate-x-1">→</span>
 	</p>
-</article>
+</Card>

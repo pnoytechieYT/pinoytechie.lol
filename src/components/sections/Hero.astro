@@ -1,4 +1,5 @@
 ---
+import Button from "@/components/ui/Button.astro";
 import Angpao from "@/components/ui/Angpao.astro";
 import { siteData } from "@/data/site";
 
@@ -36,8 +37,8 @@ const updated = new Date(referral.updated).toLocaleDateString(siteData.locale, {
 				days, and you receive the {referral.bonus} reward.
 			</p>
 			<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-				<a href="#download" class="nb-btn nb-btn-dark px-6 py-3.5 text-base sm:text-lg">Download MariBank</a>
-				<a href="#how-it-works" class="nb-btn nb-btn-white px-6 py-3.5 text-base sm:text-lg">See how it works</a>
+				<Button href="#download" variant="dark" size="lg">Download MariBank</Button>
+				<Button href="#how-it-works" variant="white" size="lg">See how it works</Button>
 			</div>
 			<p class="mt-7 max-w-xl text-sm font-medium text-ink/75">
 				Reward terms are set by MariBank and can change at any time. Pinoy Techie is independent and not affiliated with MariBank.

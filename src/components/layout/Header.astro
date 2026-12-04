@@ -1,7 +1,9 @@
 ---
 import { siteData } from "@/data/site";
 import { getCategoryGroups } from "@/lib/posts";
-import { toolGroups } from "@/data/tools";
+import { allTools } from "@/data/tools";
+import Button from "@/components/ui/Button.astro";
+import IconBadge from "@/components/ui/IconBadge.astro";
 
 interface Props {
 	activeNav?: string;
@@ -17,7 +19,8 @@ interface NavChild {
 	badge: string;
 }
 interface NavGroup {
-	label: string;
+	/** heading above the group; leave out for a flat list (the Tools menu) */
+	label?: string;
 	items: NavChild[];
 }
 interface NavItem {
@@ -26,9 +29,9 @@ interface NavItem {
 	groups?: NavGroup[];
 }
 
-// A nav item with a "dropdown" key opens a menu of labelled groups:
-//   "categories" = the guide topics, "tools" = the tools (src/data/tools.ts).
-// The "Guide" item gets a dropdown with labelled groups (Banks & E-Wallets, Internet Providers).
+// A nav item with a "dropdown" key opens a menu:
+//   "categories" = the guide topics in labelled groups (Banks & E-Wallets, Internet Providers),
+//   "tools" = one flat list of every tool (src/data/tools.ts), no group headings.
 // Each entry is a category with inNav: true (src/data/categories.ts). Empty categories stay hidden until their first post.
 const groups: NavGroup[] = getCategoryGroups({ onlyNav: true }).map((g) => ({
 	label: g.label,
@@ -40,10 +43,9 @@ const groups: NavGroup[] = getCategoryGroups({ onlyNav: true }).map((g) => ({
 		badge: c.badge ?? c.name.charAt(0),
 	})),
 }));
-const toolNavGroups: NavGroup[] = toolGroups.map((g) => ({
-	label: g.label,
-	items: g.tools.map((t) => ({ label: t.name, full: t.name, href: t.href, icon: t.icon, badge: t.badge })),
-}));
+const toolNavGroups: NavGroup[] = allTools.length
+	? [{ items: allTools.map((t) => ({ label: t.name, full: t.name, href: t.href, icon: t.icon, badge: t.badge })) }]
+	: [];
 const dropdowns: Record<string, NavGroup[]> = { categories: groups, tools: toolNavGroups };
 const nav: NavItem[] = siteData.nav.map((item) => {
 	const menu = "dropdown" in item ? dropdowns[item.dropdown] : undefined;
@@ -94,8 +96,8 @@ const isActive = (href: string) => (activeNav ? href === activeNav : href === "/
 								<div class="invisible absolute right-0 top-full z-50 w-max max-w-[calc(100vw-2rem)] pt-2 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
 									<div class="flex max-h-[calc(100vh-6rem)] items-start gap-2 overflow-y-auto rounded-lg border-[3px] border-ink bg-cream p-2 shadow-hard">
 										{item.groups.map((group, gi) => (
-											<section aria-label={group.label} class:list={["min-w-56 flex-1", gi > 0 && "border-l-2 border-dashed border-ink pl-2"]}>
-												<p class="px-3 pb-1 pt-1 font-mono text-[0.7rem] font-bold uppercase tracking-wider text-ink/70">{group.label}</p>
+											<section aria-label={group.label ?? item.label} class:list={["min-w-56 flex-1", gi > 0 && "border-l-2 border-dashed border-ink pl-2"]}>
+												{group.label && <p class="px-3 pb-1 pt-1 font-mono text-[0.7rem] font-bold uppercase tracking-wider text-ink/70">{group.label}</p>}
 												<ul class="space-y-1">
 													{group.items.map((child) => (
 														<li>
@@ -107,13 +109,7 @@ const isActive = (href: string) => (activeNav ? href === activeNav : href === "/
 																	"flex items-center gap-3 whitespace-nowrap rounded-md border-2 px-3 py-2 transition-colors",
 																	path.startsWith(child.href) ? "border-ink bg-sun" : "border-transparent hover:border-ink hover:bg-sun-soft",
 																]}>
-																{child.icon ? (
-																	<img src={child.icon} alt="" width="28" height="28" loading="lazy" decoding="async" class="h-7 w-7 rounded-md border-2 border-ink bg-white" />
-																) : (
-																	<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-ink font-mono text-sm font-bold text-sun" aria-hidden="true">
-																		{child.badge}
-																	</span>
-																)}
+																<IconBadge src={child.icon} letter={child.badge} size="sm" />
 																{child.label}
 															</a>
 														</li>
@@ -131,20 +127,20 @@ const isActive = (href: string) => (activeNav ? href === activeNav : href === "/
 		</nav>
 
 		<div class="flex items-center gap-3">
-			<a href="/search/" class="nb-btn nb-btn-white !p-0 h-11 w-11" aria-label="Search guides">
+			<Button href="/search/" variant="white" class="!p-0 h-11 w-11" aria-label="Search guides">
 				<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path></svg>
-			</a>
-			<a href="/#referral" class="nb-btn nb-btn-red nb-btn-sm hidden shrink-0 whitespace-nowrap sm:inline-flex">Get the code</a>
-			<button
-				type="button"
+			</Button>
+			<Button href="/#referral" variant="red" size="sm" class="hidden shrink-0 whitespace-nowrap sm:inline-flex">Get the code</Button>
+			<Button
 				id="menu-button"
-				class="nb-btn nb-btn-white !p-0 h-11 w-11 xl:hidden"
+				variant="white"
+				class="!p-0 h-11 w-11 xl:hidden"
 				aria-expanded="false"
 				aria-controls="mobile-menu"
 				aria-label="Open menu">
 				<svg data-open aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
 				<svg data-close aria-hidden="true" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-			</button>
+			</Button>
 		</div>
 	</div>
 
@@ -167,7 +163,7 @@ const isActive = (href: string) => (activeNav ? href === activeNav : href === "/
 					))
 				}
 				<li>
-					<a href="/#referral" class="nb-btn nb-btn-red mt-2 w-full">Get the code</a>
+					<Button href="/#referral" variant="red" block class="mt-2">Get the code</Button>
 				</li>
 			</ul>
 		</nav>

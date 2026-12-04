@@ -1,8 +1,16 @@
 # AI guide automation
 
-Writes one guide per run and opens a Pull Request for you to review. Times are Philippine time.
+Writes next week's guides **all at once, every Sunday**, and opens **one Pull Request** for you to review. Times are Philippine time.
 
-**The guide is written the evening before it goes live** (6:17 PM, and 6:47 PM on Saturday for DITO). It gets the slot below as its `pubDate`, so you can review and merge ahead of time: the site hides it until that time and the 30-minute deploy then publishes it. If you merge after the slot, it goes live right away.
+## How the week works
+- **Sunday 8:07 AM**: the "Weekly guides (AI)" workflow writes one guide for every slot below, for next Monday to next Sunday, and opens one Pull Request (branch `auto-guide/week-YYYY-MM-DD`). You review it once, delete any file you do not want, and merge.
+- Each guide gets its slot as its `pubDate`. The site hides it until then and the 30-minute deploy publishes it, so merging on Sunday is safe. Merge later than a slot and that guide goes live right away.
+- **Backups** at Sunday 6:07 PM and Monday 6:07 AM fill in only what is missing. They add to the same Pull Request, never a second one.
+- **Alerts**: a guide that could not be written is listed in the Pull Request, and an Issue is opened (GitHub emails you). The Issue closes itself when the backups fill the gap. A guide with numbers or sources to check is still in the Pull Request, marked `draft: true` with a warning in its checklist row.
+- The AI topic queue refills itself inside the same Pull Request when a category runs out. A category writes one guide per week, so topics never repeat inside a week.
+- Run it by hand: Actions > **Weekly guides (AI)** > Run workflow (optionally type the Monday to write).
+- One-off guide (your own topic, a video or a date): Actions > **Auto guide (AI)** > Run workflow, as before.
+- Rate limits: the 8 guides are spaced 30 seconds apart and a failed one is retried once after 90 seconds. A Gemini key (free) is enough. Tune with `GAP_SECONDS` and `RETRY_PAUSE_SECONDS` in `scripts/generate-week.mjs`.
 
 | Day | Time | Category | Group |
 | --- | --- | --- | --- |
@@ -15,14 +23,14 @@ Writes one guide per run and opens a Pull Request for you to review. Times are P
 | Sunday | 9:00 AM | DITO | Internet Providers |
 | Sunday | 12:00 PM | More Internet Providers | Internet Providers |
 
-The weekly slot (day + time) of each category lives in `automation/config.json` (`day` 1=Mon..7=Sun, `time` HH:MM). The run times live in `.github/workflows/auto-guide.yml`. Each category is one folder in `src/posts/<slug>/`:
+The weekly slot (day + time) of each category lives in `automation/config.json` (`day` 1=Mon..7=Sun, `time` HH:MM). The run times live in `.github/workflows/weekly-guides.yml`. Each category is one folder in `src/posts/<slug>/`:
 `maribank`, `gcash`, `maya`, `more-banks-ewallets`, `globe-tm`, `smart-tnt-sun`, `dito`, `more-internet-providers`.
 
 ## One-time setup
 1. Create a free key at Google AI Studio (Gemini). Backups: **GitHub Models works with no key** (the workflow has `models: read`). Optional: Groq, Mistral, DeepSeek keys.
 2. GitHub repo > Settings > Secrets and variables > Actions > **New repository secret**: `GEMINI_API_KEY` (and optionally `GROQ_API_KEY`, `MISTRAL_API_KEY`, `DEEPSEEK_API_KEY`).
 3. GitHub repo > Settings > Actions > General > Workflow permissions: **Read and write permissions** and tick **Allow GitHub Actions to create and approve pull requests**.
-4. Test it: Actions tab > **Auto guide (AI)** > Run workflow > pick a category.
+4. Test it: Actions tab > **Weekly guides (AI)** > Run workflow. Check the Pull Request it opens.
 
 ## Files you maintain
 - `automation/facts.json`: your verified numbers (`global`, `banks`, `providers`, or one list per category). **The AI may only use numbers from here and from your existing posts.** Update it whenever something changes.

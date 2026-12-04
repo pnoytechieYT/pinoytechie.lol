@@ -1,4 +1,9 @@
 ---
+import Badge from "@/components/ui/Badge.astro";
+import Tag from "@/components/ui/Tag.astro";
+import Button from "@/components/ui/Button.astro";
+import Chip from "@/components/ui/Chip.astro";
+import Card from "@/components/ui/Card.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import YouTubeEmbed from "@/components/media/YouTubeEmbed.astro";
 import { siteData } from "@/data/site";
@@ -13,9 +18,9 @@ const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 ---
 
 <PageLayout
-	title="Pinoy Techie Videos"
+	title="Videos"
 	description="Watch Pinoy Techie videos: Philippine facts and stories, plus our earlier how-tos on MariBank, Piso WiFi, gadgets and everyday tech."
-	lead="Philippine facts and stories from the Pinoy Techie YouTube channel, plus our earlier tech how-tos."
+	lead="Philippine facts and stories from our YouTube channel, plus our earlier tech how-tos."
 	path="/videos/"
 	prose={false}>
 	{
@@ -23,7 +28,7 @@ const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 			<section aria-labelledby="featured-title">
 				<div class="flex items-center gap-3">
 					<h2 id="featured-title" class="text-3xl font-bold tracking-tight text-ink">Featured</h2>
-					<span class="nb-tag nb-tag-red">Pinned</span>
+					<Badge>Pinned</Badge>
 				</div>
 				<div class="mt-6 grid gap-8 lg:grid-cols-12 lg:items-start">
 					<div class="lg:col-span-8">
@@ -31,27 +36,15 @@ const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 					</div>
 					<div class="lg:col-span-4">
 						{mainFeatured.category && (
-							<span class="nb-tag">{mainFeatured.category}</span>
+							<Tag>{mainFeatured.category}</Tag>
 						)}
 						<h3 class="mt-3 text-xl font-bold leading-snug tracking-tight text-ink sm:text-2xl">{mainFeatured.title}</h3>
 						{mainFeatured.description && <p class="mt-3 font-medium text-body">{mainFeatured.description}</p>}
 						<div class="mt-5 flex flex-wrap gap-3">
 							{social.youtube && (
-								<a
-									href={social.youtube}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="nb-btn nb-btn-dark">
-									Subscribe on YouTube
-								</a>
+								<Button href={social.youtube} external variant="dark">Subscribe on YouTube</Button>
 							)}
-							<a
-								href={watch(mainFeatured.id)}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="nb-btn nb-btn-white">
-								Watch on YouTube
-							</a>
+							<Button href={watch(mainFeatured.id)} external variant="white">Watch on YouTube</Button>
 						</div>
 					</div>
 				</div>
@@ -66,7 +59,7 @@ const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 					<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
 						<YouTubeEmbed id={v.id} si={v.si} title={v.title} />
 						<div>
-							{v.category && <span class="nb-tag">{v.category}</span>}
+							{v.category && <Tag>{v.category}</Tag>}
 							<h3 class="mt-2 font-bold leading-snug text-ink">{v.title}</h3>
 							{v.description && <p class="mt-1 text-sm text-body">{v.description}</p>}
 						</div>
@@ -85,9 +78,9 @@ const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 					</h2>
 					{showFilters && (
 						<div class="flex flex-wrap gap-2" role="group" aria-label="Filter videos by topic" data-video-filters>
-							<button type="button" data-filter="all" aria-pressed="true" class="nb-chip">All</button>
+							<Chip data-filter="all" pressed>All</Chip>
 							{videoCategories.map((c) => (
-								<button type="button" data-filter={c} aria-pressed="false" class="nb-chip">{c}</button>
+								<Chip data-filter={c} pressed={false}>{c}</Chip>
 							))}
 						</div>
 					)}
@@ -100,7 +93,7 @@ const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 							class="group nb-card nb-card-lift relative overflow-hidden hover:bg-sun-soft">
 							<img src={thumb(v.id)} alt="" width="480" height="360" loading="lazy" class="aspect-video w-full border-b-[3px] border-ink object-cover" />
 							<div class="p-5">
-								{v.category && <span class="nb-tag">{v.category}</span>}
+								{v.category && <Tag>{v.category}</Tag>}
 								<h3 class="mt-2 font-bold leading-snug text-ink">
 									<a href={watch(v.id)} target="_blank" rel="noopener noreferrer" class="after:absolute after:inset-0">
 										{v.title}
@@ -117,13 +110,13 @@ const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 		)
 	}
 
-	<section class="nb-card mt-16 bg-sun p-6 md:p-8">
+	<Card as="section" variant="sun" pad="lg" class="mt-16">
 		<h2 class="text-2xl font-bold tracking-tight text-ink">Prefer to read?</h2>
 		<p class="mt-2 max-w-2xl font-medium text-ink/90">
 			Our MariBank and money-app videos have written guides with the details, tables and up-to-date numbers.
 		</p>
-		<a href="/blog/" class="nb-btn nb-btn-dark mt-5">Browse the guides →</a>
-	</section>
+		<Button href="/blog/" variant="dark" class="mt-5">Browse the guides →</Button>
+	</Card>
 </PageLayout>
 <script>
 	import { pageWindow } from "@/lib/pagination";

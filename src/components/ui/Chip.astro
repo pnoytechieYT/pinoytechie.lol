@@ -1,0 +1,25 @@
+---
+/**
+ * A rounded pill: a filter button (with `pressed`), a quick-pick button, or a link to a tag page.
+ *
+ *   <Chip href="/blog/tag/gcash/">GCash <span class="...">4</span></Chip>
+ *   <Chip data-filter="all" pressed>All</Chip>
+ *
+ * `pressed` sets aria-pressed (black when true). Leave it out for a plain link or button.
+ * Scripts toggle the state by changing the aria-pressed attribute.
+ */
+interface Props {
+	href?: string;
+	pressed?: boolean;
+	type?: "button" | "submit";
+	class?: string;
+	[attr: string]: unknown;
+}
+const { href, pressed, type = "button", class: className, ...rest } = Astro.props;
+const Element = href ? "a" : "button";
+const state = pressed === undefined ? {} : { "aria-pressed": pressed ? "true" : "false" };
+---
+
+<Element {...rest} {...state} {...(href ? { href } : { type })} class:list={["nb-chip", href && "!no-underline", className]}>
+	<slot />
+</Element>

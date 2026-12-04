@@ -1,0 +1,177 @@
+name: Weekly guides (AI)
+
+# Writes ALL guides of next week in ONE run and opens ONE pull request, so you review once on Sunday.
+#
+#   Sunday  8:07 AM PH   main run: writes the 8 guides for next Monday to next Sunday
+#   Sunday  6:07 PM PH   backup:   fills in anything missing (skipped or failed run, AI limit)
+#   Monday  6:07 AM PH   backup:   one more try, and if a guide is still missing it opens an Issue
+#
+# Each guide gets its category's weekly slot as its date (automation/config.json), e.g. Monday 12:00 PM for MariBank.
+# The site hides a guide until that time, so you can merge on Sunday and every post still appears on its own day.
+# The pull request uses ONE branch per week (auto-guide/week-YYYY-MM-DD). A backup run adds only the missing guides
+# to that same pull request, it never makes a second one and never touches guides you already reviewed.
+# GitHub may start scheduled runs 5 to 60 minutes late when it is busy. That is normal (the backups cover it).
+#
+# If some guides cannot be written, the pull request lists them and an Issue is opened (GitHub emails you).
+# One-off guides (your own topic, a video, a date) still use the "Auto guide (AI)" workflow.
+
+on:
+  schedule:
+    - cron: "7 0 * * 0" # Sunday 8:07 AM PH (00:07 UTC)
+    - cron: "7 10 * * 0" # Sunday 6:07 PM PH (backup)
+    - cron: "7 22 * * 0" # Monday 6:07 AM PH (last backup, opens an Issue if something is still missing)
+  workflow_dispatch:
+    inputs:
+      week_start:
+        description: "Monday of the week to write, YYYY-MM-DD (empty = next Monday)"
+        type: string
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  models: read # lets the built-in token call GitHub Models (free AI fallback, no key needed)
+
+concurrency:
+  group: auto-guide
+  cancel-in-progress: false
+
+jobs:
+  week:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Work out the week and its branch
+        id: plan
+        env:
+          INPUT_WEEK: ${{ inputs.week_start }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_WEEK:-}" ]; then
+            START="$INPUT_WEEK"
+          else
+            # The Monday after today in Manila (run on Sunday = tomorrow; run on Monday = the Monday after).
+            DOW=$(TZ=Asia/Manila date +%u)
+            START=$(TZ=Asia/Manila date -d "+$((8 - DOW)) days" +%F)
+          fi
+          echo "start=$START" >> "$GITHUB_OUTPUT"
+          echo "branch=auto-guide/week-$START" >> "$GITHUB_OUTPUT"
+          echo "Week starting $START"
+
+      # A backup run continues on the week's existing branch, so the guides already there are kept and only missing ones are written.
+      - name: Continue the week's branch if it exists
+        env:
+          BRANCH: ${{ steps.plan.outputs.branch }}
+        run: |
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$BRANCH"
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+            echo "Continuing $BRANCH"
+          else
+            git checkout -b "$BRANCH"
+            echo "Starting $BRANCH"
+          fi
+
+      - name: Write the week's guides
+        id: gen
+        run: node scripts/generate-week.mjs
+        env:
+          WEEK_START: ${{ steps.plan.outputs.start }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+
+      - name: Is there anything new to review?
+        id: changes
+        run: |
+          git add src/posts automation/topics-ai
+          if git diff --cached --quiet; then echo "any=false" >> "$GITHUB_OUTPUT"; else echo "any=true" >> "$GITHUB_OUTPUT"; fi
+
+      # A pull request made with the built-in token cannot start other workflows, so the safety check runs here.
+      - name: Install dependencies
+        if: steps.changes.outputs.any == 'true'
+        run: npm ci
+
+      - name: Check that the site still builds and every link works
+        id: verify
+        if: steps.changes.outputs.any == 'true'
+        continue-on-error: true
+        env:
+          # The new guides have future dates. Without this the build would leave them out and the link check would pass for nothing.
+          INCLUDE_SCHEDULED: "1"
+        run: |
+          npx astro build
+          node scripts/check-links.mjs --report .autoguide-check.md
+
+      - name: Add the check result to the pull request text
+        if: steps.changes.outputs.any == 'true'
+        env:
+          CHECK: ${{ steps.verify.outcome }}
+        run: |
+          [ -f .autoguide-check.md ] && cat .autoguide-check.md >> .autoguide-week.md || true
+          if [ "$CHECK" != "success" ]; then
+            printf '\n\n### ❌ Check failed\nThe site did not build, or a link is broken, with these guides. Open the "Check that the site still builds" step in the Actions log, fix or delete the guide that causes it, then merge.\n' >> .autoguide-week.md
+          fi
+
+      - name: Open or update the pull request
+        if: steps.changes.outputs.any == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
+          START: ${{ steps.gen.outputs.week_start }}
+          END: ${{ steps.gen.outputs.week_end }}
+          WRITTEN: ${{ steps.gen.outputs.written }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add AI guides for the week of $START ($WRITTEN new)"
+          git push origin "HEAD:$BRANCH"
+          # One PR per week: update its text if it is already open, otherwise create it.
+          if gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q .; then
+            gh pr edit "$BRANCH" --body-file .autoguide-week.md
+          else
+            gh pr create --base "${GITHUB_REF_NAME}" --head "$BRANCH" --title "Review: guides for $START to $END" --body-file .autoguide-week.md
+          fi
+
+      # Alert: guides that could not be written. One Issue per week (GitHub emails you), updated by later runs.
+      - name: Open an Issue if guides are missing
+        if: steps.gen.outputs.failed != '0' && steps.gen.outputs.failed != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          START: ${{ steps.gen.outputs.week_start }}
+          FAILED: ${{ steps.gen.outputs.failed }}
+          LIST: ${{ steps.gen.outputs.failed_list }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          TITLE="Weekly guides: $FAILED missing for the week of $START"
+          BODY=$(printf 'These guides could not be written (AI limit or error):\n\n%s\n\nThe next backup run tries again. Details: %s\n\nTo write one now: Actions > "Auto guide (AI)" > Run workflow > pick the category and type its date.' "$LIST" "$RUN_URL")
+          EXISTING=$(gh issue list --state open --search "in:title \"for the week of $START\"" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue edit "$EXISTING" --title "$TITLE" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi
+
+      - name: Close the Issue when nothing is missing any more
+        if: steps.gen.outputs.failed == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          START: ${{ steps.gen.outputs.week_start }}
+        run: |
+          EXISTING=$(gh issue list --state open --search "in:title \"for the week of $START\"" --json number --jq '.[0].number // empty')
+          [ -n "$EXISTING" ] && gh issue close "$EXISTING" --comment "All guides for this week are written now." || true

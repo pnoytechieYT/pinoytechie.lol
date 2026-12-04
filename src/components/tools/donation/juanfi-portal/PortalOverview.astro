@@ -1,4 +1,6 @@
 ---
+import Card from "@/components/ui/Card.astro";
+import Eyebrow from "@/components/ui/Eyebrow.astro";
 /** The two screens every JuanFi portal has (Home and Status), as two small info boxes. */
 const screens = [
 	{
@@ -17,13 +19,13 @@ const screens = [
 <div class="mt-5 grid gap-4 sm:grid-cols-2">
 	{
 		screens.map((s) => (
-			<div class="rounded-md border-[3px] border-ink bg-white p-4">
-				<p class="nb-eyebrow">{s.label}</p>
+			<Card flat pad="sm" class="shadow-none">
+				<Eyebrow>{s.label}</Eyebrow>
 				<p class="mt-1 text-sm font-bold text-ink">{s.state}</p>
 				<ul class="mt-2 list-disc space-y-1 pl-5 text-sm font-medium leading-snug text-body">
 					{s.points.map((p) => <li>{p}</li>)}
 				</ul>
-			</div>
+			</Card>
 		))
 	}
 </div>

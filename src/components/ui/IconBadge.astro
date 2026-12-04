@@ -1,0 +1,36 @@
+---
+/**
+ * The square logo of a tool, a guide category or a page. Shows the image when there is one,
+ * otherwise a black tile with the badge letter, so every list looks the same.
+ *
+ *   <IconBadge src={tool.icon} letter={tool.badge} size="lg" />
+ *
+ * size: sm 28px (menus) | md 44px | lg 56px (tool cards) | xl 72px (category cards) | 2xl 88px (page header)
+ */
+interface Props {
+	src?: string;
+	/** 1-2 characters shown when there is no image */
+	letter?: string;
+	size?: "sm" | "md" | "lg" | "xl" | "2xl";
+	class?: string;
+}
+const { src, letter = "", size = "md", class: className } = Astro.props;
+const px = { sm: 28, md: 44, lg: 56, xl: 72, "2xl": 88 } as const;
+const looks = {
+	sm: "h-7 w-7 rounded-md border-2 text-sm",
+	md: "h-11 w-11 rounded-lg border-2 text-xl",
+	lg: "h-14 w-14 rounded-xl border-[3px] text-2xl shadow-hard-sm",
+	xl: "h-[4.5rem] w-[4.5rem] rounded-2xl border-[3px] text-3xl shadow-hard-sm",
+	"2xl": "h-[5.5rem] w-[5.5rem] rounded-3xl border-[3px] text-4xl shadow-hard",
+} as const;
+---
+
+{
+	src ? (
+		<img src={src} alt="" width={px[size]} height={px[size]} loading="lazy" decoding="async" class:list={["shrink-0 border-ink bg-white", looks[size], className]} />
+	) : (
+		<span class:list={["flex shrink-0 items-center justify-center border-ink bg-ink font-mono font-bold text-sun", looks[size], className]} aria-hidden="true">
+			{letter}
+		</span>
+	)
+}
