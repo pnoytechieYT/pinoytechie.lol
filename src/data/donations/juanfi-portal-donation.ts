@@ -73,7 +73,6 @@ export const juanfiPortalDonation: DonationTool = {
 	name: "JuanFi Portal",
 	fileKind: "ZIP",
 	listing: {
-		group: "Piso WiFi",
 		description: "See the ClayVibe, VoltCore and NeonVerse JuanFi portals, follow the ESP8266 wireless setup videos, then download with a Ko-fi donation of any amount.",
 		badge: "J",
 		icon: assets.tools.juanfiPortal.icon,

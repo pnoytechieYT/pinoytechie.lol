@@ -15,10 +15,8 @@ export interface DonationTool {
 	name: string;
 	/** How the downloaded file is described on the thank-you button, e.g. "ZIP". */
 	fileKind: string;
-	/** How the tool appears on /tools/ (and in the navigation menu, where all tools are one flat list). */
+	/** How the tool appears on /tools/ and in the navigation menu (one flat list, no categories). */
 	listing: {
-		/** Group heading on the /tools/ page only (created if it does not exist yet). */
-		group: string;
 		description: string;
 		/** 1-2 characters shown when there is no icon. */
 		badge: string;

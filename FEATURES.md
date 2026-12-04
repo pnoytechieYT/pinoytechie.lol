@@ -6,7 +6,7 @@
 | Trust layer | `src/pages/editorial-policy.astro`, `src/components/blog/AuthorBox.astro`, `src/data/site.ts` > `author` | your real name, bio, photo, profile links |
 | Per-guide share images | `src/pages/og/[slug].png.ts` | nothing (a guide can set its own `image:`) |
 | Site search (Pagefind) | `src/pages/search.astro`, `package.json` build script | nothing |
-| Tools section (/tools/ grouped, nav dropdown is one flat list) | `src/data/tools.ts`, `src/pages/tools/index.astro`, template `src/components/tools/ToolPage.astro` | one entry per new tool |
+| Tools section (/tools/ and nav dropdown: one flat list, no categories) | `src/data/tools.ts`, `src/pages/tools/index.astro`, template `src/components/tools/ToolPage.astro` | one entry per new tool |
 | Savings calculator + rates | `src/pages/tools/savings-interest-calculator.astro`, `src/data/rates.ts`, `src/lib/interest.ts` | **rates + dates in `rates.ts`** |
 | Videos in guides | `src/lib/related-video.ts` | `video: "<YouTube id>"` in a guide, or `"video"` on a topic in `automation/topics.json` |
 | IndexNow (Bing etc.) | `scripts/indexnow.mjs`, `.github/workflows/indexnow.yml`, `public/<key>.txt` | nothing |

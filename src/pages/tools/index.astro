@@ -1,7 +1,6 @@
 ---
 import PageLayout from "@/layouts/PageLayout.astro";
-import { toolGroups } from "@/data/tools";
-import Eyebrow from "@/components/ui/Eyebrow.astro";
+import { allTools } from "@/data/tools";
 import ToolCard from "@/components/tools/ToolCard.astro";
 ---
 
@@ -12,20 +11,13 @@ import ToolCard from "@/components/tools/ToolCard.astro";
 	lead="Free tools that go with our guides. Every number shows where it comes from."
 	path="/tools/"
 	prose={false}>
-	<div class="space-y-12">
+	<ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 		{
-			toolGroups.map((group) => (
-				<section aria-labelledby={`group-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
-					<Eyebrow as="h2" id={`group-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>{group.label}</Eyebrow>
-					<ul class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-						{group.tools.map((tool) => (
-							<li>
-								<ToolCard tool={tool} />
-							</li>
-						))}
-					</ul>
-				</section>
+			allTools.map((tool, i) => (
+				<li>
+					<ToolCard tool={tool} index={i} />
+				</li>
 			))
 		}
-	</div>
+	</ul>
 </PageLayout>
