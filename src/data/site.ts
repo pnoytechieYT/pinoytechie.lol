@@ -62,15 +62,10 @@ export const siteData = {
 
 	nav: [
 		{ label: "Home", href: "/" },
-		// "dropdown" = hover/focus menu listing every category with inNav: true (src/data/categories.ts).
-		// Clicking the label itself goes to href (the Guide section).
 		{ label: "Guide", href: "/blog/", dropdown: "categories" },
-		// "dropdown" = hover/focus menu of the tool groups in src/data/tools.ts. Clicking the label goes to /tools/.
 		{ label: "Tools", href: "/tools/", dropdown: "tools" },
 		{ label: "Videos", href: "/videos/" },
 		{ label: "Shorts", href: "/shorts/" },
-		// { label: "About", href: "/about/" },
-		// { label: "Contact", href: "/contact/" },
 	],
 
 	/** How many items per page, and how many topic tags to show under the list */
@@ -83,15 +78,10 @@ export const siteData = {
 
 	footer: {
 		explore: [
-			{ label: "MariBank Referral code", href: "/" },
 			{ label: "Guides", href: "/blog/" },
 			{ label: "Videos", href: "/videos/" },
 			{ label: "Shorts", href: "/shorts/" },
 			{ label: "Tools", href: "/tools/" },
-			{
-				label: "Savings calculator",
-				href: "/tools/savings-interest-calculator/",
-			},
 			{ label: "Search", href: "/search/" },
 			{ label: "RSS feed", href: "/rss.xml" },
 		],
