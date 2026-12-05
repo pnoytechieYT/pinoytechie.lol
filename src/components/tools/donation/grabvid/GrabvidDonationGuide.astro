@@ -1,0 +1,79 @@
+---
+/** The guide content of the GrabVid tool page (left column). Everything around it is shared. */
+import ContentSection from "@/components/ui/ContentSection.astro";
+import Card from "@/components/ui/Card.astro";
+import Callout from "@/components/ui/Callout.astro";
+import Tag from "@/components/ui/Tag.astro";
+import { assets } from "@/data/assets";
+import { grabvidFeatures, grabvidSteps } from "@/data/donations/grabvid-donation";
+
+const shot = assets.tools.grabvid.screen;
+---
+
+<ContentSection titleId="intro-title">
+	<Fragment slot="title">What is GrabVid?</Fragment>
+	<p class="mt-4 max-w-2xl font-medium leading-relaxed text-body">
+		GrabVid is a Windows desktop app for saving videos from TikTok, Instagram, Facebook, X and YouTube. Paste a list of links, press Submit, and it downloads them all. Everything it needs is inside the installer, with no extra programs and no administrator password.
+	</p>
+	<figure class="mt-5">
+		<Card padding="sm">
+			<img src={shot("main")} alt="GrabVid main window with a list of 19 Facebook reel links, the site tabs on the left and Add link, Clear and Submit buttons on top" width="1100" height="759" loading="lazy" decoding="async" class="h-auto w-full rounded-md border-2 border-ink" />
+		</Card>
+		<figcaption class="mt-2 font-mono text-xs font-bold uppercase text-muted">Main window: links added, sorted by site</figcaption>
+	</figure>
+</ContentSection>
+
+<ContentSection id="features">
+	<Fragment slot="title"><span class="hl">Features</span></Fragment>
+	<ul class="mt-5 grid gap-4 sm:grid-cols-2">
+		{
+			grabvidFeatures.map((f) => (
+				<Card as="li" padding="sm">
+					<h3 class="text-lg font-bold tracking-tight text-ink">{f.title}</h3>
+					<p class="mt-1 text-sm font-medium leading-relaxed text-body sm:text-base">{f.text}</p>
+				</Card>
+			))
+		}
+	</ul>
+</ContentSection>
+
+<ContentSection id="how">
+	<Fragment slot="title">How it <span class="hl">works</span></Fragment>
+	<ol class="mt-5 grid gap-4 sm:grid-cols-3">
+		{
+			grabvidSteps.map((s, i) => (
+				<Card as="li" padding="sm">
+					<Tag tone="dark">Step {i + 1}</Tag>
+					<h3 class="mt-2 text-lg font-bold tracking-tight text-ink">{s.title}</h3>
+					<p class="mt-1 text-sm font-medium leading-relaxed text-body sm:text-base">{s.text}</p>
+				</Card>
+			))
+		}
+	</ol>
+	<div class="mt-6 grid gap-6 lg:grid-cols-2">
+		<figure>
+			<Card padding="sm">
+				<img src={shot("drop")} alt="GrabVid while links are dragged onto the window, showing the Drop links or a .txt file box" width="1100" height="753" loading="lazy" decoding="async" class="h-auto w-full rounded-md border-2 border-ink" />
+			</Card>
+			<figcaption class="mt-2 font-mono text-xs font-bold uppercase text-muted">Drop links anywhere on the window</figcaption>
+		</figure>
+		<figure>
+			<Card padding="sm">
+				<img src={shot("downloads")} alt="GrabVid Downloads panel with the Completed tab open, showing saved videos with thumbnails and Open and folder buttons" width="1100" height="759" loading="lazy" decoding="async" class="h-auto w-full rounded-md border-2 border-ink" />
+			</Card>
+			<figcaption class="mt-2 font-mono text-xs font-bold uppercase text-muted">Downloads panel: Ongoing, Completed, Failed</figcaption>
+		</figure>
+	</div>
+</ContentSection>
+
+<ContentSection id="notes">
+	<Fragment slot="title">Good to <span class="hl">know</span></Fragment>
+	<Callout tone="warning" title="Use it responsibly" class="mt-5 max-w-3xl">
+		Only download videos you have the right to download, and follow each platform's terms of service.
+	</Callout>
+	<ul class="mt-4 max-w-3xl list-disc space-y-2 pl-5 font-medium leading-relaxed text-body">
+		<li>Windows only (64-bit).</li>
+		<li>Settings include themes, the Downloads folder, naming, and which download engines to use.</li>
+		<li>Your history and settings stay on your PC.</li>
+	</ul>
+</ContentSection>

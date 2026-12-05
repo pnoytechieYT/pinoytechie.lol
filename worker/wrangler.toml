@@ -24,6 +24,11 @@ PRODUCTS = '''
     "fileUrl": "https://drive.usercontent.google.com/download?id=19lshaSFjYvYDLThs2VKrlMX8-oRvGpxx&export=download&confirm=t",
     "r2Key": "3juanfi-portals-by-pinoy-techie.zip",
     "downloadName": "JuanFi-Portal.zip"
+  },
+  "grabvid": {
+    "prefix": "GV",
+    "fileUrl": "https://drive.usercontent.google.com/download?id=1M7Pl2mt5C121D188BrGClJoQ9exzkL3z&export=download&confirm=t",
+    "downloadName": "GrabVid.zip"
   }
 }
 '''

@@ -6,11 +6,12 @@
  */
 import type { DonationTool } from "./donation-tool";
 import { juanfiPortalDonation } from "./juanfi-portal-donation";
+import { grabvidDonation } from "./grabvid-donation";
 
 export { donationSettings, toolPath, thanksPath } from "./donation-tool";
 export type { DonationTool } from "./donation-tool";
 
-export const donationTools: DonationTool[] = [juanfiPortalDonation];
+export const donationTools: DonationTool[] = [juanfiPortalDonation, grabvidDonation];
 
 export function getDonationTool(slug: string): DonationTool {
 	const tool = donationTools.find((t) => t.slug === slug);

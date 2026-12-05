@@ -1,6 +1,6 @@
 # Pinoy Techie downloads API
 
-One small Cloudflare Worker behind every "donate to download" tool on the site (today: `/tools/juanfi-portal/`).
+One small Cloudflare Worker behind every "donate to download" tool on the site (today: `/tools/juanfi-portal/` and `/tools/grabvid/`).
 Each file is a **product** listed in `wrangler.toml` > `PRODUCTS`.
 
 ## Setup (once)
@@ -10,6 +10,7 @@ npx wrangler login
 npx wrangler secret put KOFI_TOKEN                   # Ko-fi > Settings > API > Verification token
 npx wrangler secret put HASH_SALT                    # any long random text
 npx wrangler secret put ZIP_PASSWORD_JUANFI_PORTAL   # the password of the JuanFi ZIP
+npx wrangler secret put ZIP_PASSWORD_GRABVID         # the password of the GrabVid ZIP
 ```
 `ZIP_PASSWORD` (the old single secret) still works as the fallback for any product without its own password,
 so an existing deployment keeps running after updating.

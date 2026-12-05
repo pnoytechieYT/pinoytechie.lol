@@ -58,5 +58,10 @@ export const assets = {
 			/** Phone screenshot of a portal design: `<id>-home.webp` (not connected) or `<id>-status.webp` (connected). */
 			screen: (id: string, screen: "home" | "status") => `${IMG}/tools/juanfi-portal/screens/${id}-${screen}.webp`,
 		},
+		grabvid: {
+			icon: `${IMG}/tools/grabvid/icon.webp`,
+			/** App screenshot: `main`, `drop` or `downloads`. */
+			screen: (name: "main" | "drop" | "downloads") => `${IMG}/tools/grabvid/screens/${name}.webp`,
+		},
 	},
 } as const;
