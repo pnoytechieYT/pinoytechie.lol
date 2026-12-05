@@ -1,8 +1,6 @@
 ---
 /**
- * One tool on the /tools/ page: a colored poster panel with the (slightly tilted) icon,
- * the name and description underneath, and a red "Open" strip that turns black on hover.
- * The panel color cycles through the palette by position, so neighbours never match.
+ * Ticket card: light yellow body, a big ghost number, a dashed tear line with two notches, and a round red arrow button that turns on hover.
  */
 import Card from "@/components/ui/Card.astro";
 import IconBadge from "@/components/ui/IconBadge.astro";
@@ -10,25 +8,32 @@ import type { Tool } from "@/data/tools";
 
 interface Props {
 	tool: Tool;
-	/** position in the list, picks the panel color */
+	/** position in the list, used for the number label */
 	index?: number;
 }
 const { tool, index = 0 } = Astro.props;
 
-const panels = ["bg-mint", "bg-sky", "bg-lilac", "bg-salmon"] as const;
-const panel = panels[index % panels.length];
+const num = String(index + 1).padStart(2, "0");
 ---
 
-<Card href={tool.href} lift pad="none" class="group flex h-full flex-col overflow-hidden">
-	<div class:list={["flex items-center justify-center border-b-[3px] border-ink py-8", panel]}>
-		<IconBadge src={tool.icon} letter={tool.badge} size="2xl" class="-rotate-3 transition-transform duration-150 group-hover:rotate-0" />
-	</div>
-	<div class="flex flex-1 flex-col gap-2 p-5 sm:p-6">
-		<span class="text-xl font-bold tracking-tight text-ink">{tool.name}</span>
+<Card href={tool.href} lift pad="none" class="group relative flex h-full flex-col overflow-hidden">
+	<span class="pointer-events-none absolute right-4 top-1 select-none font-mono text-7xl font-bold leading-none text-ink/10" aria-hidden="true">{num}</span>
+	<div class="relative flex flex-1 flex-col gap-3 p-5 sm:p-6">
+		<IconBadge src={tool.icon} letter={tool.badge} size="xl" />
+		<span class="mt-1 text-xl font-bold tracking-tight text-ink">{tool.name}</span>
 		<span class="font-medium leading-relaxed text-body">{tool.description}</span>
 	</div>
-	<span class="flex items-center justify-between border-t-[3px] border-ink bg-flame-deep px-5 py-3 font-bold uppercase tracking-wide text-white transition-colors group-hover:bg-ink group-hover:text-sun sm:px-6">
-		Open the tool
-		<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" class="transition-transform group-hover:translate-x-1"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
-	</span>
+	<div class="relative border-t-[3px] border-dashed border-ink" aria-hidden="true">
+		<span class="absolute -left-3 -top-[13px] h-5 w-5 rounded-full border-[3px] border-ink bg-paper"></span>
+		<span class="absolute -right-3 -top-[13px] h-5 w-5 rounded-full border-[3px] border-ink bg-paper"></span>
+	</div>
+	<div class="flex items-center justify-between px-5 py-4 sm:px-6">
+		<span class="font-mono text-sm font-bold uppercase tracking-widest text-ink">
+			Open
+		</span>
+		<span class="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-ink bg-flame-deep text-white shadow-hard-sm transition-all group-hover:bg-ink group-hover:text-sun" aria-hidden="true">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" class="transition-transform duration-150 group-hover:-rotate-45"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+		</span>
+		<span class="sr-only">Open {tool.name}</span>
+	</div>
 </Card>

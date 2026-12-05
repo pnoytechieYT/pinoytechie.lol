@@ -10,7 +10,7 @@ interface Props {
 const { tool } = Astro.props;
 ---
 
-<Card class="space-y-4">
+<Card class="space-y-4" data-download-card>
 	<IconBadge src={tool.listing.icon} letter={tool.listing.badge} size="lg" />
 	<h2 class="text-xl font-bold tracking-tight text-ink">{tool.getCard.title}</h2>
 	<p class="font-medium leading-relaxed text-body">{tool.getCard.text}</p>

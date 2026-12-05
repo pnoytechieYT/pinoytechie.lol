@@ -1,0 +1,65 @@
+---
+/**
+ * A download button that floats at the bottom-right of the screen on every donate-to-download tool page,
+ * so the visitor can start the download from anywhere in the guide. It opens the same donate window as the
+ * "Download" button in the side card (any element with data-modal-open="donate-modal" does). While that side
+ * button is on screen the floating one slides away, so there is never a double button. While the window is
+ * open it sits behind it automatically.
+ *
+ *   <FloatingDownloadButton slot="after" tool={tool} />
+ */
+import Button from "@/components/ui/Button.astro";
+import type { DonationTool } from "@/data/donations";
+
+interface Props {
+	tool: DonationTool;
+}
+const { tool } = Astro.props;
+---
+
+<div class="floating-download fixed z-40 print:hidden bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:right-[max(1.5rem,env(safe-area-inset-right))]">
+	<Button variant="red" size="lg" data-modal-open="donate-modal" aria-label={`Download ${tool.name}`}>
+		<svg slot="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square"><path d="M12 3v12M6 10l6 6 6-6M4 21h16" /></svg>
+		Download
+		{tool.fileKind && <span slot="after" class="rounded-sm border-2 border-ink bg-sun px-1.5 font-mono text-xs font-bold uppercase text-ink">{tool.fileKind}</span>}
+	</Button>
+</div>
+
+<script>
+	// Hide the floating button while the Download button of the side card is visible.
+	const fab = document.querySelector<HTMLElement>(".floating-download");
+	const cardBtn = document.querySelector("[data-download-card] [data-modal-open]");
+	if (fab && cardBtn && "IntersectionObserver" in window) {
+		new IntersectionObserver(
+			([entry]) => {
+				fab.toggleAttribute("data-hidden", entry.isIntersecting);
+				fab.inert = entry.isIntersecting;
+			},
+			{ threshold: 0.6 },
+		).observe(cardBtn);
+	}
+</script>
+
+<style>
+	.floating-download {
+		transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+	}
+	.floating-download[data-hidden] {
+		opacity: 0;
+		visibility: hidden;
+		transform: translateY(1rem);
+		pointer-events: none;
+		transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.floating-download {
+			animation: floating-download-in 0.4s ease-out 0.6s backwards;
+		}
+	}
+	@keyframes floating-download-in {
+		from {
+			opacity: 0;
+			transform: translateY(1.5rem);
+		}
+	}
+</style>

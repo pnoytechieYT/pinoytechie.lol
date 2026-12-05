@@ -1,13 +1,14 @@
 ---
 /**
- * The page of a donate-to-download tool. It is <ToolPage> with the download card in the side column and the
- * donate window at the end. The tool's guide goes in the default slot. Built from the tool's config (src/data/donations/).
+ * The page of a donate-to-download tool. It is <ToolPage> with the download card in the side column, a floating
+ * download button and the donate window at the end. The tool's guide goes in the default slot. Built from the tool's config (src/data/donations/).
  *
  *   <DonationToolPage tool={tool}><MyGuide /></DonationToolPage>
  */
 import ToolPage from "@/components/tools/ToolPage.astro";
 import GetDownloadCard from "@/components/tools/donation/GetDownloadCard.astro";
 import DonateModal from "@/components/tools/donation/DonateModal.astro";
+import FloatingDownloadButton from "@/components/tools/donation/FloatingDownloadButton.astro";
 import { toolPath, type DonationTool } from "@/data/donations";
 
 interface Props {
@@ -27,4 +28,5 @@ const { tool } = Astro.props;
 	<slot />
 	<GetDownloadCard slot="aside" tool={tool} />
 	<DonateModal slot="after" tool={tool} />
+	<FloatingDownloadButton slot="after" tool={tool} />
 </ToolPage>
