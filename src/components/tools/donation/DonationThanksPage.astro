@@ -46,7 +46,7 @@ const { tool } = Astro.props;
 					<div class="mt-3 h-3.5 overflow-hidden rounded-full border-2 border-ink bg-white" aria-hidden="true">
 						<div id="bar" class="h-full w-full origin-left bg-mint transition-[width] duration-1000 ease-linear"></div>
 					</div>
-					<p id="count-note" class="mt-2 text-xs font-medium leading-snug text-muted sm:text-sm">Refreshing this page is fine. The countdown keeps going.</p>
+					<p id="count-note" class="mt-2 text-xs font-medium leading-snug text-muted empty:hidden sm:text-sm"></p>
 				</div>
 
 				<Button id="dl" href="#" size="lg" block>Download {tool.name} ({tool.fileKind}) ↓</Button>

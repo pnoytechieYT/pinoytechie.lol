@@ -24,7 +24,7 @@ interface Props extends Omit<PageProps, "path" | "parents" | "crumbName" | "icon
 
 const { href, subPage, ...rest } = Astro.props;
 const tool = getTool(href);
-const toolsCrumb = { name: "Tools", href: "/tools/" };
+const toolsCrumb = { name: "Free Tools", href: "/tools/" };
 const toolCrumb = { name: tool.name, href: tool.href, icon: tool.icon };
 
 // Tool page: "Home / Tools / [icon] Tool". Page inside a tool: "Home / Tools / [icon] Tool / Sub page".

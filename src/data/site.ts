@@ -63,7 +63,7 @@ export const siteData = {
 	nav: [
 		{ label: "Home", href: "/" },
 		{ label: "Guide", href: "/blog/", dropdown: "categories" },
-		{ label: "Tools", href: "/tools/", dropdown: "tools" },
+		{ label: "Free Tools", href: "/tools/", dropdown: "tools" },
 		{ label: "Videos", href: "/videos/" },
 		{ label: "Shorts", href: "/shorts/" },
 	],
@@ -81,7 +81,7 @@ export const siteData = {
 			{ label: "Guides", href: "/blog/" },
 			{ label: "Videos", href: "/videos/" },
 			{ label: "Shorts", href: "/shorts/" },
-			{ label: "Tools", href: "/tools/" },
+			{ label: "Free Tools", href: "/tools/" },
 			{ label: "Search", href: "/search/" },
 			{ label: "RSS feed", href: "/rss.xml" },
 		],
